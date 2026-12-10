@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "ScanForge",
-  "version": "1.1.0",
-  "identifier": "ua.nick919.scanforge",
+  "productName": "DocuGrain",
+  "version": "1.2.0",
+  "identifier": "ua.nick919.docugrain",
   "build": {
     "beforeBuildCommand": "npm run icon && npm run build:html",
     "frontendDist": "../dist-web"
@@ -12,7 +12,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "ScanForge",
+        "title": "DocuGrain",
         "width": 1320,
         "height": 860,
         "minWidth": 920,

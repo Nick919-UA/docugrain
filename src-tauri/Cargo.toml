@@ -1,13 +1,13 @@
 [package]
-name = "scanforge"
-version = "1.1.0"
-description = "ScanForge — 100% offline PDF & image scanner simulator (UA / EN)"
+name = "docugrain"
+version = "1.2.0"
+description = "DocuGrain — 100% offline PDF & image scanner simulator (UA / EN)"
 authors = ["Nick919-UA"]
 license = "MIT"
 edition = "2021"
 
 [lib]
-name = "scanforge_lib"
+name = "docugrain_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

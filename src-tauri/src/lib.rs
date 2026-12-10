@@ -91,5 +91,5 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![save_file_dialog, get_initial_file])
         .run(tauri::generate_context!())
-        .expect("error while running ScanForge");
+        .expect("error while running DocuGrain");
 }

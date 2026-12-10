@@ -44,12 +44,12 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path release-assets | Out-Null
           $ver = (Get-Content package.json | ConvertFrom-Json).version
-          Copy-Item "src-tauri/target/release/scanforge.exe" "release-assets/ScanForge-$ver-Portable.exe"
+          Copy-Item "src-tauri/target/release/docugrain.exe" "release-assets/DocuGrain-$ver-Portable.exe"
           $nsis = Get-ChildItem "src-tauri/target/release/bundle/nsis/*-setup.exe" | Select-Object -First 1
           if ($nsis) {
-            Copy-Item $nsis.FullName "release-assets/ScanForge-$ver-Setup.exe"
+            Copy-Item $nsis.FullName "release-assets/DocuGrain-$ver-Setup.exe"
           }
-          Copy-Item "scanforge.html" "release-assets/scanforge.html"
+          Copy-Item "docugrain.html" "release-assets/docugrain.html"
           Get-ChildItem release-assets | Select-Object Name, @{Name='SizeMB';Expression={[math]::Round($_.Length/1MB,2)}}
 
       - name: Upload workflow artifacts

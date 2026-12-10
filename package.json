@@ -1,6 +1,6 @@
 {
-  "name": "scanforge",
-  "version": "1.1.0",
+  "name": "docugrain",
+  "version": "1.2.0",
   "description": "100% offline PDF & image scanner simulator with watermarks/stamps — turn digital documents into realistic scanned PDFs locally (UA / EN).",
   "author": "Nick919-UA",
   "license": "MIT",

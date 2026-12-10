@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
-  <title>ScanForge — Офлайн симулятор сканера</title>
+  <title>DocuGrain — Офлайн симулятор сканера</title>
   <style>
     :root {
       /* Raw light/dark palette tokens */
@@ -183,8 +183,9 @@
     /* App Shell */
     .app-shell {
       display: grid;
-      grid-template-rows: auto 1fr;
-      min-height: 100dvh;
+      grid-template-rows: auto minmax(0, 1fr);
+      height: 100dvh;
+      overflow: hidden;
     }
 
     .app-header {
@@ -282,18 +283,8 @@
     .workspace {
       display: grid;
       grid-template-columns: 348px minmax(0, 1fr);
-      min-height: calc(100dvh - 57px);
-    }
-
-    @media (max-width: 920px) {
-      .workspace {
-        grid-template-columns: 1fr;
-      }
-      .controls-panel {
-        border-right: none;
-        border-bottom: 1px solid var(--border);
-        max-height: none;
-      }
+      min-height: 0;
+      overflow: hidden;
     }
 
     /* Sidebar Controls */
@@ -302,10 +293,29 @@
       border-right: 1px solid var(--border);
       padding: 16px;
       overflow-y: auto;
-      max-height: calc(100dvh - 57px);
+      min-height: 0;
+      height: 100%;
       display: flex;
       flex-direction: column;
       gap: 18px;
+    }
+
+    @media (max-width: 920px) {
+      .app-shell {
+        height: auto;
+        min-height: 100dvh;
+        overflow: visible;
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+        overflow: visible;
+      }
+      .controls-panel {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        height: auto;
+        overflow-y: visible;
+      }
     }
 
     .panel-section {
@@ -317,6 +327,33 @@
     .panel-section + .panel-section {
       padding-top: 14px;
       border-top: 1px solid var(--border);
+    }
+
+    .panel-section.is-muted {
+      opacity: 0.45;
+      transition: opacity 0.15s ease;
+    }
+
+    .scan-toggle-card {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .scan-toggle-card .check-item {
+      font-weight: 600;
+      font-size: 13.5px;
+    }
+
+    .scan-toggle-hint {
+      margin: 0;
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.35;
     }
 
     .section-title {
@@ -620,8 +657,11 @@
     /* Right Stage */
     .stage-column {
       display: grid;
-      grid-template-rows: auto 1fr auto;
+      grid-template-rows: auto minmax(0, 1fr) auto;
       min-width: 0;
+      min-height: 0;
+      height: 100%;
+      overflow: hidden;
       background: var(--stage);
       position: relative;
     }
@@ -719,15 +759,16 @@
     /* Preview Canvas Container */
     .stage-viewport {
       position: relative;
-      display: grid;
-      place-items: center;
+      display: flex;
+      flex-direction: column;
       padding: 24px;
       overflow: auto;
-      min-height: 420px;
+      min-height: 0;
     }
 
     .dropzone {
       width: min(560px, 100%);
+      margin: auto;
       padding: 40px 28px;
       border-radius: var(--radius-lg);
       border: 2px dashed var(--border);
@@ -807,6 +848,8 @@
     .preview-frame {
       position: relative;
       display: inline-block;
+      margin: auto;
+      flex-shrink: 0;
       line-height: 0;
       box-shadow: var(--shadow-paper);
       border-radius: 2px;
@@ -820,6 +863,10 @@
       max-height: calc(100dvh - 230px);
       width: auto;
       height: auto;
+    }
+
+    .preview-frame.zoom-actual {
+      max-width: none;
     }
 
     .preview-frame.zoom-actual canvas {
@@ -1168,7 +1215,7 @@
           </svg>
         </div>
         <div class="brand-text">
-          <h1 data-i18n="appTitle">ScanForge</h1>
+          <h1 data-i18n="appTitle">DocuGrain</h1>
           <div class="brand-sub">
             <span class="offline-dot" aria-hidden="true"></span>
             <span data-i18n="appSubtitle">100% офлайн симулятор сканера</span>
@@ -1203,7 +1250,15 @@
 
     <div class="workspace">
       <aside class="controls-panel" id="controls-panel" aria-label="Налаштування сканування">
-        <section class="panel-section">
+        <div class="scan-toggle-card">
+          <label class="check-item" for="ctrl-scanEnabled">
+            <input type="checkbox" id="ctrl-scanEnabled" checked>
+            <span data-i18n="scanEnabledLabel">Імітація сканування</span>
+          </label>
+          <p class="scan-toggle-hint" id="scan-toggle-hint" data-i18n="scanEnabledHintOn">Вимкніть, щоб просто накласти штамп або ватермарку без ефекту скану.</p>
+        </div>
+
+        <section class="panel-section" data-scan-section>
           <h2 class="section-title" data-i18n="sectionPresets">Готові профілі</h2>
           <div class="preset-grid" id="preset-grid">
             <button type="button" class="preset-btn" data-preset="office-color" aria-pressed="true">
@@ -1233,7 +1288,7 @@
           </div>
         </section>
 
-        <section class="panel-section">
+        <section class="panel-section" data-scan-section>
           <h2 class="section-title" data-i18n="sectionColorPaper">Колір та папір</h2>
 
           <div class="control-row">
@@ -1347,7 +1402,7 @@
           </div>
         </section>
 
-        <section class="panel-section">
+        <section class="panel-section" data-scan-section>
           <h2 class="section-title" data-i18n="sectionParams">Параметри сканера</h2>
 
           <div class="control-row">
@@ -1399,7 +1454,7 @@
           </div>
         </section>
 
-        <section class="panel-section">
+        <section class="panel-section" data-scan-section>
           <h2 class="section-title" data-i18n="sectionArtifacts">Артефакти сканування</h2>
           <div class="check-list">
             <label class="check-item" for="ctrl-tonerLift">
@@ -1549,14 +1604,20 @@
       /* ---------- Internationalization (UA / EN) ---------- */
       const I18N = {
         uk: {
-          pageTitle: 'ScanForge — Офлайн симулятор сканера',
-          appTitle: 'ScanForge',
+          pageTitle: 'DocuGrain — Офлайн симулятор сканера',
+          appTitle: 'DocuGrain',
           appSubtitle: '100% офлайн симулятор сканера',
           openBtn: 'Відкрити PDF / фото',
           langAria: 'Мова інтерфейсу',
           themeLightAria: 'Увімкнути світлу тему',
           themeDarkAria: 'Увімкнути темну тему',
           controlsAria: 'Налаштування сканування',
+          scanEnabledLabel: 'Імітація сканування',
+          scanEnabledHintOn: 'Вимкніть, щоб просто накласти штамп або ватермарку без ефекту скану.',
+          scanEnabledHintOff: 'Режим без сканування: застосовуються лише ватермарки та штампи.',
+          viewResult: 'Результат',
+          exportPdfStampedBtn: 'Зберегти PDF',
+          statusProcessingPage: (p, total, dpi) => `Обробка сторінки ${p} з ${total} (${dpi} DPI)...`,
           sectionPresets: 'Готові профілі',
           presetOfficeColor: 'Офісний колір',
           presetOfficeColorDesc: 'Природний скан з МФУ',
@@ -1693,14 +1754,20 @@
           }
         },
         en: {
-          pageTitle: 'ScanForge — Offline PDF Scanner Simulator',
-          appTitle: 'ScanForge',
+          pageTitle: 'DocuGrain — Offline PDF Scanner Simulator',
+          appTitle: 'DocuGrain',
           appSubtitle: '100% offline PDF scanner simulator',
           openBtn: 'Open PDF / Image',
           langAria: 'Interface language',
           themeLightAria: 'Switch to light theme',
           themeDarkAria: 'Switch to dark theme',
           controlsAria: 'Scanner settings',
+          scanEnabledLabel: 'Scan simulation',
+          scanEnabledHintOn: 'Turn off to place stamps or watermarks cleanly without scan effects.',
+          scanEnabledHintOff: 'Stamp-only mode: applies watermarks and stamps without scan effects.',
+          viewResult: 'Result',
+          exportPdfStampedBtn: 'Save PDF',
+          statusProcessingPage: (p, total, dpi) => `Processing page ${p} of ${total} (${dpi} DPI)...`,
           sectionPresets: 'Presets',
           presetOfficeColor: 'Office Color',
           presetOfficeColorDesc: 'Natural MFP color scan',
@@ -1834,7 +1901,7 @@
 
       function detectInitialLang() {
         try {
-          const saved = localStorage.getItem('scan-sim-lang');
+          const saved = localStorage.getItem('docugrain-lang');
           if (saved === 'uk' || saved === 'en') return saved;
         } catch {}
         const nav = (navigator.language || 'uk').toLowerCase();
@@ -1950,6 +2017,7 @@
 
       const state = {
         lang: detectInitialLang(),
+        scanEnabled: true,
         settings: Object.assign({}, PRESETS['office-color'], { seed: Math.floor(Math.random() * 1e6) + 1 }),
         activePreset: 'office-color',
         sourceType: null, // 'pdf' | 'images' | 'sample'
@@ -2007,7 +2075,7 @@
       /* ---------- Apply Language ---------- */
       function applyLanguage(lang) {
         state.lang = lang === 'en' ? 'en' : 'uk';
-        try { localStorage.setItem('scan-sim-lang', state.lang); } catch {}
+        try { localStorage.setItem('docugrain-lang', state.lang); } catch {}
 
         document.documentElement.lang = state.lang;
         document.title = t('pageTitle');
@@ -2036,6 +2104,7 @@
         zoomToggle.textContent = state.zoomActual ? t('zoomFit') : t('zoomActual');
 
         updateThemeIcon();
+        syncScanEnabledUI();
         renderOverlayControls();
         renderOverlayLayer();
 
@@ -2158,15 +2227,37 @@
         }, 45);
       }
 
+      function syncScanEnabledUI() {
+        const on = state.scanEnabled;
+        $('ctrl-scanEnabled').checked = on;
+        $('scan-toggle-hint').textContent = on ? t('scanEnabledHintOn') : t('scanEnabledHintOff');
+        document.querySelectorAll('[data-scan-section]').forEach((sec) => {
+          sec.classList.toggle('is-muted', !on);
+        });
+        const scanTab = document.querySelector('.view-tab[data-view="scan"]');
+        if (scanTab) scanTab.textContent = on ? t('viewScan') : t('viewResult');
+        tagScan.textContent = on ? t('viewScan') : t('viewResult');
+        const exportSpan = exportPdfBtn.querySelector('[data-i18n]');
+        if (exportSpan) exportSpan.textContent = on ? t('exportPdfBtn') : t('exportPdfStampedBtn');
+      }
+
+      $('ctrl-scanEnabled').addEventListener('change', (e) => {
+        state.scanEnabled = e.target.checked;
+        syncScanEnabledUI();
+        schedulePreviewRender();
+      });
+
       /* Wire Presets */
       $('preset-grid').addEventListener('click', (e) => {
         const btn = e.target.closest('.preset-btn');
         if (!btn) return;
         const key = btn.dataset.preset;
         if (!PRESETS[key]) return;
+        state.scanEnabled = true;
         state.activePreset = key;
         state.settings = Object.assign({}, PRESETS[key], { seed: state.settings.seed });
         syncControlsFromState();
+        syncScanEnabledUI();
         schedulePreviewRender();
       });
 
@@ -2931,7 +3022,9 @@
 
           const orig = state.cachedOrigCanvas;
           const withOverlays = composeOverlaysOnCanvas(orig, state.currentPage, state.numPages, excludeOverlayId);
-          const scanned = applyScanEffect(withOverlays, state.currentPage - 1, state.settings, previewDpi / 150);
+          const scanned = state.scanEnabled
+            ? applyScanEffect(withOverlays, state.currentPage - 1, state.settings, previewDpi / 150)
+            : withOverlays;
           if (token !== previewRenderToken) return;
 
           scanCanvas.width = scanned.width;
@@ -3419,9 +3512,12 @@
 
           const src = await renderSourcePage(state.currentPage, dpi);
           const composed = composeOverlaysOnCanvas(src.canvas, state.currentPage, state.numPages, null);
-          const scanned = applyScanEffect(composed, state.currentPage - 1, state.settings, dpi / 150);
-          const jpegBytes = await canvasToJpegBytes(scanned, state.settings.jpeg / 100);
-          const outName = `${getBaseOutputName()}_scan_p${state.currentPage}.jpg`;
+          const outputCanvas = state.scanEnabled
+            ? applyScanEffect(composed, state.currentPage - 1, state.settings, dpi / 150)
+            : composed;
+          const jpegBytes = await canvasToJpegBytes(outputCanvas, state.settings.jpeg / 100);
+          const suffix = state.scanEnabled ? 'scan' : 'stamped';
+          const outName = `${getBaseOutputName()}_${suffix}_p${state.currentPage}.jpg`;
           const saved = await saveOutputBytes(jpegBytes, 'image/jpeg', outName, 'JPEG Image', 'jpg');
           if (saved) {
             setStatus(t('statusJpgSaved')(outName, (jpegBytes.byteLength / 1024).toFixed(0)), 'success');
@@ -3458,8 +3554,8 @@
           const dpi = state.settings.dpi;
           const quality = state.settings.jpeg / 100;
           const pdfOut = await window.PDFLib.PDFDocument.create();
-          pdfOut.setCreator('Flatbed Scanner');
-          pdfOut.setProducer('Scan Utility');
+          pdfOut.setCreator(state.scanEnabled ? 'Flatbed Scanner' : 'DocuGrain');
+          pdfOut.setProducer(state.scanEnabled ? 'Scan Utility' : 'DocuGrain');
           pdfOut.setCreationDate(new Date());
           pdfOut.setModificationDate(new Date());
 
@@ -3468,13 +3564,15 @@
               setStatus(t('statusCancelled'));
               return;
             }
-            setStatus(t('statusScanningPage')(p, state.numPages, dpi));
+            setStatus((state.scanEnabled ? t('statusScanningPage') : t('statusProcessingPage'))(p, state.numPages, dpi));
             await yieldFrame();
 
             const src = await renderSourcePage(p, dpi);
             const composed = composeOverlaysOnCanvas(src.canvas, p, state.numPages, null);
-            const scanned = applyScanEffect(composed, p - 1, state.settings, dpi / 150);
-            const jpegBytes = await canvasToJpegBytes(scanned, quality);
+            const outputCanvas = state.scanEnabled
+              ? applyScanEffect(composed, p - 1, state.settings, dpi / 150)
+              : composed;
+            const jpegBytes = await canvasToJpegBytes(outputCanvas, quality);
             const jpgImage = await pdfOut.embedJpg(jpegBytes);
 
             const page = pdfOut.addPage([src.widthPt, src.heightPt]);
@@ -3491,7 +3589,7 @@
           setStatus(t('statusAssembling'));
           await yieldFrame();
           const pdfBytes = await pdfOut.save();
-          const outName = `${getBaseOutputName()}_scan.pdf`;
+          const outName = `${getBaseOutputName()}_${state.scanEnabled ? 'scan' : 'stamped'}.pdf`;
           const saved = await saveOutputBytes(pdfBytes, 'application/pdf', outName, 'PDF Document', 'pdf');
 
           if (saved) {

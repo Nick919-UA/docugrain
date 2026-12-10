@@ -4,7 +4,7 @@ const vm = require('vm');
 
 const root = __dirname;
 const templatePath = path.join(root, 'src', 'template.html');
-const outPath = path.join(root, 'scanforge.html');
+const outPath = path.join(root, 'docugrain.html');
 
 const workerPath = path.join(root, 'node_modules', 'pdfjs-dist', 'build', 'pdf.worker.min.js');
 const pdfjsPath = path.join(root, 'node_modules', 'pdfjs-dist', 'build', 'pdf.min.js');

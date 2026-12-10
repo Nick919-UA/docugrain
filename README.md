@@ -1,4 +1,4 @@
-# ScanForge
+# DocuGrain
 
 > **100% Offline PDF & Image Scanner Simulator** — turn crisp digital PDFs or images into realistic office-scanned PDFs locally on your device. Lightweight native Windows app (~6–9 MB, instant startup via Tauri v2) + standalone 2 MB offline HTML file. No servers, no cloud uploads, no telemetry.
 >
@@ -16,7 +16,7 @@
 - **100% Offline & Private** — all rendering and PDF assembly happen locally via embedded `pdf.js` and `pdf-lib`.
 - **Ultra-Lightweight & Fast** — ~6–9 MB Windows `.exe` powered by Tauri v2 + native Edge WebView2 (instant startup, no Chromium bundle bloat).
 - **Multi-page PDF & Image Input** — drag & drop any PDF document or combine multiple PNG / JPG / WebP images into a single scanned PDF.
-- **Interactive Watermarks, Stamps & Signatures** — add one or more PNG/JPG/WebP/SVG overlays, drag directly on the page, resize from the corner handle, adjust opacity & rotation, choose **Normal** or **Ink (Multiply)** blend mode, and apply to *current page*, *all pages*, or *last page*. Overlays are composited **before** scanning so they inherit realistic skew, blur, paper texture, lighting, and grain.
+- **Interactive Watermarks, Stamps & Signatures (with Stamp-Only Mode)** — add one or more PNG/JPG/WebP/SVG overlays, drag directly on the page, resize from the corner handle, adjust opacity & rotation, choose **Normal** or **Ink (Multiply)** blend mode, and apply to *current page*, *all pages*, or *last page*. Toggle **Scan simulation** off to stamp/sign a clean PDF without any scan distortion, or keep it on so overlays inherit realistic skew, blur, paper texture, lighting, and grain.
 - **6 Built-in Scanner Presets** — *Office Color*, *Office Grayscale*, *Xerox / Vintage*, *Phone Photo*, *Subtle Scan*, and *Crisp B&W*.
 - **Fine-Grained Realism Controls**:
   - Per-page deterministic random skew & shift (±0° to ±3.0°) + **Reroll** button
@@ -33,9 +33,9 @@
 
 Download from the [**Releases**](../../releases) page:
 
-- **`ScanForge-1.1.0-Portable.exe`** (~6–9 MB) — single portable executable, double-click and run immediately (no extraction delay, Windows 10/11).
-- **`ScanForge-1.1.0-Setup.exe`** (~4–6 MB) — lightweight Windows installer with Start Menu / Desktop shortcuts.
-- **`scanforge.html`** (~2 MB) — zero-install offline HTML file; open directly in Chrome, Edge, or Firefox on any OS.
+- **`DocuGrain-1.2.0-Portable.exe`** (~3.8 MB) — single portable executable, double-click and run immediately (no extraction delay, Windows 10/11).
+- **`DocuGrain-1.2.0-Setup.exe`** (~1.7 MB) — lightweight Windows installer with Start Menu / Desktop shortcuts.
+- **`docugrain.html`** (~2 MB) — zero-install offline HTML file; open directly in Chrome, Edge, or Firefox on any OS.
 
 ---
 
@@ -54,7 +54,7 @@ npm run build:win
 ```
 
 ### Automated GitHub Releases (No local Rust required)
-Pushing a version tag (e.g., `git tag v1.1.0 && git push origin v1.1.0`) — or clicking **Run workflow** in the **Actions** tab — runs `.github/workflows/release.yml` on `windows-latest`, builds both Tauri `.exe` files + `scanforge.html`, and publishes a GitHub Release automatically.
+Pushing a version tag (e.g., `git tag v1.2.0 && git push origin v1.2.0`) — or clicking **Run workflow** in the **Actions** tab — runs `.github/workflows/release.yml` on `windows-latest`, builds both Tauri `.exe` files + `docugrain.html`, and publishes a GitHub Release automatically.
 
 ---
 
@@ -62,7 +62,7 @@ Pushing a version tag (e.g., `git tag v1.1.0 && git push origin v1.1.0`) — or 
 
 ```text
 ├── src/template.html            # Source HTML/CSS/JS (UI, i18n UA/EN, watermarks, scan pipeline)
-├── build.js                     # Bundles pdfjs-dist + pdf-lib into scanforge.html & dist-web/
+├── build.js                     # Bundles pdfjs-dist + pdf-lib into docugrain.html & dist-web/
 ├── scripts/generate-icon.js     # Generates RGBA PNG + ICO icons in src-tauri/icons/
 ├── src-tauri/                   # Tauri v2 Rust shell (native Save As dialog & CLI file open)
 ├── .github/workflows/release.yml# Automated Windows Tauri build & GitHub Release workflow
