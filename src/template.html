@@ -1,0 +1,3535 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>ScanForge — Офлайн симулятор сканера</title>
+  <style>
+    :root {
+      /* Raw light/dark palette tokens */
+      --bg-light: #f4f5f7;
+      --bg-dark: #111317;
+      --surface-light: #ffffff;
+      --surface-dark: #1a1d24;
+      --surface-2-light: #eef0f4;
+      --surface-2-dark: #232731;
+      --stage-light: #dfe3ea;
+      --stage-dark: #0c0e12;
+      --border-light: #d7dce5;
+      --border-dark: #2e3442;
+      --text-light: #141821;
+      --text-dark: #f1f3f7;
+      --muted-light: #525c70;
+      --muted-dark: #9aa3b5;
+
+      /* Accessible high-contrast brand accents (>= 4.5:1 text / >= 3:1 UI) */
+      --accent-light: #1d4ed8;
+      --accent-dark: #60a5fa;
+      --accent-hover-light: #1e40af;
+      --accent-hover-dark: #93c5fd;
+      --accent-text-light: #ffffff;
+      --accent-text-dark: #0a1426;
+      --accent-soft-light: #e8effe;
+      --accent-soft-dark: #1a2842;
+
+      --success-light: #15803d;
+      --success-dark: #4ade80;
+      --danger-light: #b91c1c;
+      --danger-dark: #f87171;
+
+      --scrollbar-track-light: #e5e7eb;
+      --scrollbar-track-dark: #181b22;
+      --scrollbar-thumb-light: #7c8598;
+      --scrollbar-thumb-dark: #586174;
+
+      /* Fallback defaults (light) */
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-2: var(--surface-2-light);
+      --stage: var(--stage-light);
+      --border: var(--border-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --accent: var(--accent-light);
+      --accent-hover: var(--accent-hover-light);
+      --accent-text: var(--accent-text-light);
+      --accent-soft: var(--accent-soft-light);
+      --success: var(--success-light);
+      --danger: var(--danger-light);
+      --scrollbar-track: var(--scrollbar-track-light);
+      --scrollbar-thumb: var(--scrollbar-thumb-light);
+
+      color-scheme: light dark;
+      accent-color: var(--accent);
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-paper: 0 12px 34px rgb(0 0 0 / 0.24), 0 2px 6px rgb(0 0 0 / 0.14);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-2: var(--surface-2-dark);
+        --stage: var(--stage-dark);
+        --border: var(--border-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --accent: var(--accent-dark);
+        --accent-hover: var(--accent-hover-dark);
+        --accent-text: var(--accent-text-dark);
+        --accent-soft: var(--accent-soft-dark);
+        --success: var(--success-dark);
+        --danger: var(--danger-dark);
+        --scrollbar-track: var(--scrollbar-track-dark);
+        --scrollbar-thumb: var(--scrollbar-thumb-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-2: light-dark(var(--surface-2-light), var(--surface-2-dark));
+        --stage: light-dark(var(--stage-light), var(--stage-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-hover: light-dark(var(--accent-hover-light), var(--accent-hover-dark));
+        --accent-text: light-dark(var(--accent-text-light), var(--accent-text-dark));
+        --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+        --success: light-dark(var(--success-light), var(--success-dark));
+        --danger: light-dark(var(--danger-light), var(--danger-dark));
+        --scrollbar-track: light-dark(var(--scrollbar-track-light), var(--scrollbar-track-dark));
+        --scrollbar-thumb: light-dark(var(--scrollbar-thumb-light), var(--scrollbar-thumb-dark));
+      }
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: var(--bg-dark);
+      --surface: var(--surface-dark);
+      --surface-2: var(--surface-2-dark);
+      --stage: var(--stage-dark);
+      --border: var(--border-dark);
+      --text: var(--text-dark);
+      --muted: var(--muted-dark);
+      --accent: var(--accent-dark);
+      --accent-hover: var(--accent-hover-dark);
+      --accent-text: var(--accent-text-dark);
+      --accent-soft: var(--accent-soft-dark);
+      --success: var(--success-dark);
+      --danger: var(--danger-dark);
+      --scrollbar-track: var(--scrollbar-track-dark);
+      --scrollbar-thumb: var(--scrollbar-thumb-dark);
+    }
+
+    @supports not (scrollbar-color: auto) {
+      *::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+      *::-webkit-scrollbar-track {
+        background: var(--scrollbar-track);
+      }
+      *::-webkit-scrollbar-thumb {
+        background: var(--scrollbar-thumb);
+        border-radius: 999px;
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    :where(button, input, select, a, [tabindex]):focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      min-height: 100dvh;
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .offline-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      flex-shrink: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface-2);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 4px;
+      cursor: pointer;
+      min-height: 28px;
+      min-width: 34px;
+    }
+
+    .lang-btn[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+    }
+
+    /* Main Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: 348px minmax(0, 1fr);
+      min-height: calc(100dvh - 57px);
+    }
+
+    @media (max-width: 920px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .controls-panel {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        max-height: none;
+      }
+    }
+
+    /* Sidebar Controls */
+    .controls-panel {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 16px;
+      overflow-y: auto;
+      max-height: calc(100dvh - 57px);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .panel-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-section + .panel-section {
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 36px;
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-2);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-subtle {
+      background: var(--surface-2);
+      border-color: transparent;
+    }
+
+    .btn-subtle:hover:not(:disabled) {
+      border-color: var(--border);
+    }
+
+    .btn-icon {
+      min-width: 36px;
+      padding: 7px;
+    }
+
+    /* Preset Grid */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .preset-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      font: inherit;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .preset-btn:hover {
+      background: var(--surface-2);
+    }
+
+    .preset-btn[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .preset-name {
+      font-weight: 600;
+      font-size: 13px;
+      line-height: 1.25;
+    }
+
+    .preset-desc {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.25;
+    }
+
+    /* Segmented Radio Controls */
+    .segmented-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 3px;
+      background: var(--surface-2);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .segmented-group input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .segmented-group label {
+      display: grid;
+      place-items: center;
+      min-height: 30px;
+      padding: 4px 6px;
+      border-radius: 4px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      text-align: center;
+      user-select: none;
+    }
+
+    .segmented-group input[type="radio"]:checked + label {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+    }
+
+    .segmented-group input[type="radio"]:focus-visible + label {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    /* Paper Tint Swatches */
+    .tint-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .tint-option {
+      position: relative;
+    }
+
+    .tint-option input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .tint-option label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 11.5px;
+      color: var(--muted);
+      background: var(--surface);
+    }
+
+    .tint-swatch {
+      width: 24px;
+      height: 16px;
+      border-radius: 3px;
+      border: 1px solid rgb(0 0 0 / 0.22);
+    }
+
+    .tint-option input[type="radio"]:checked + label {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .tint-option input[type="radio"]:focus-visible + label {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    /* Range Controls */
+    .control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .control-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .control-head label {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .control-val {
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      margin: 2px 0;
+      cursor: pointer;
+    }
+
+    select {
+      width: 100%;
+      min-height: 36px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+    }
+
+    /* Checkbox List */
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      font-size: 13px;
+      min-height: 26px;
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    @supports not (accent-color: auto) {
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        background: transparent;
+      }
+      input[type="range"]::-webkit-slider-runnable-track {
+        height: 6px;
+        border-radius: 999px;
+        background: var(--border);
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--accent);
+        margin-top: -5px;
+      }
+    }
+
+    .inline-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    /* Right Stage */
+    .stage-column {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-width: 0;
+      background: var(--stage);
+      position: relative;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .file-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      font-size: 13px;
+    }
+
+    .file-name {
+      font-weight: 600;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .view-tabs {
+      display: inline-flex;
+      background: var(--surface-2);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+
+    .view-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      min-height: 28px;
+    }
+
+    .view-tab[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+    }
+
+    .page-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .page-indicator {
+      min-width: 58px;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+    }
+
+    /* Preview Canvas Container */
+    .stage-viewport {
+      position: relative;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      overflow: auto;
+      min-height: 420px;
+    }
+
+    .dropzone {
+      width: min(560px, 100%);
+      padding: 40px 28px;
+      border-radius: var(--radius-lg);
+      border: 2px dashed var(--border);
+      background: var(--surface);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .dropzone.is-dragover,
+    .stage-column.is-dragover .dropzone {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .dropzone-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+    }
+
+    .dropzone h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .dropzone p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 42ch;
+      font-size: 13.5px;
+    }
+
+    .dropzone-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .drag-overlay {
+      position: absolute;
+      inset: 14px;
+      border-radius: var(--radius-lg);
+      border: 3px dashed var(--accent);
+      background: color-mix(in srgb, var(--accent-soft) 88%, transparent);
+      display: none;
+      place-items: center;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .stage-column.is-dragover.has-doc .drag-overlay {
+      display: grid;
+    }
+
+    .drag-overlay-label {
+      background: var(--surface);
+      color: var(--text);
+      padding: 14px 22px;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 15px;
+      box-shadow: var(--shadow-paper);
+    }
+
+    /* Paper Preview Wrapper */
+    .preview-frame {
+      position: relative;
+      display: inline-block;
+      line-height: 0;
+      box-shadow: var(--shadow-paper);
+      border-radius: 2px;
+      background: #fff;
+      max-width: 100%;
+    }
+
+    .preview-frame canvas {
+      display: block;
+      max-width: 100%;
+      max-height: calc(100dvh - 230px);
+      width: auto;
+      height: auto;
+    }
+
+    .preview-frame.zoom-actual canvas {
+      max-width: none;
+      max-height: none;
+    }
+
+    .compare-original-wrap {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .compare-original-wrap canvas {
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+    }
+
+    .compare-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--accent);
+      cursor: ew-resize;
+      z-index: 5;
+      touch-action: pan-y;
+    }
+
+    .compare-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--accent-text);
+      border: 2px solid var(--surface);
+      box-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      user-select: none;
+    }
+
+    .compare-tag {
+      position: absolute;
+      top: 10px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgb(15 20 30 / 0.72);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.3;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .compare-tag-left { left: 10px; }
+    .compare-tag-right { right: 10px; }
+
+    /* Watermark / Stamp Sidebar & Interactive Layer */
+    .overlay-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .overlay-item {
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+    }
+
+    .overlay-item:hover {
+      background: var(--surface-2);
+    }
+
+    .overlay-item.is-selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .overlay-thumb {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+      border-radius: 4px;
+      background: repeating-conic-gradient(var(--surface-2) 0% 25%, var(--surface) 0% 50%) 50% / 10px 10px;
+      border: 1px solid var(--border);
+      padding: 2px;
+    }
+
+    .overlay-item-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .overlay-item-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .overlay-item-meta {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .overlay-del-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    .overlay-del-btn:hover {
+      background: var(--surface-2);
+      color: var(--danger);
+      border-color: var(--border);
+    }
+
+    .overlay-editor {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .overlay-hint {
+      margin: 0;
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .segmented-two {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .overlay-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      overflow: hidden;
+    }
+
+    .overlay-box {
+      position: absolute;
+      transform-origin: center center;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      border: 1.5px dashed transparent;
+      border-radius: 2px;
+      transition: border-color 0.12s ease;
+    }
+
+    .overlay-box:hover {
+      border-color: color-mix(in srgb, var(--accent) 65%, transparent);
+    }
+
+    .overlay-box.is-selected {
+      border: 2px dashed var(--accent);
+      box-shadow: 0 0 0 1px rgb(255 255 255 / 0.75);
+    }
+
+    .overlay-box.is-interacting {
+      cursor: grabbing;
+    }
+
+    .overlay-box-img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .overlay-box.is-interacting .overlay-box-img {
+      opacity: var(--ov-opacity, 0.8);
+    }
+
+    .overlay-box.is-multiply.is-interacting .overlay-box-img {
+      mix-blend-mode: multiply;
+    }
+
+    .overlay-resize-handle {
+      position: absolute;
+      right: -9px;
+      bottom: -9px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+      cursor: nwse-resize;
+      display: none;
+      touch-action: none;
+    }
+
+    .overlay-box.is-selected .overlay-resize-handle {
+      display: block;
+    }
+
+    .overlay-box-remove {
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+      place-items: center;
+      padding: 0;
+      box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+    }
+
+    .overlay-box.is-selected .overlay-box-remove {
+      display: grid;
+    }
+
+    /* Bottom Export Bar */
+    .export-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+    }
+
+    .status-area {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 200px;
+      flex: 1;
+    }
+
+    .status-text {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .status-text.is-error {
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    .status-text.is-success {
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    /* Native styled <progress> per Modern Web Guidance */
+    progress {
+      appearance: none;
+      border: 0 solid;
+      overflow: clip;
+      width: 100%;
+      max-width: 340px;
+      height: 8px;
+      --progress-bar-radius: 1e5px;
+      border-radius: var(--progress-bar-radius);
+      background: var(--surface-2);
+      box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.12);
+    }
+
+    progress::-webkit-progress-bar {
+      background: transparent;
+    }
+
+    progress::-webkit-progress-value {
+      background: var(--accent);
+      border-radius: var(--progress-bar-radius);
+      transition: inline-size 0.2s ease;
+    }
+
+    progress::-moz-progress-bar {
+      background: var(--accent);
+      border-radius: var(--progress-bar-radius);
+    }
+
+    .export-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 7V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2"/>
+            <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+            <line x1="2" y1="12" x2="22" y2="12"/>
+            <path d="M7 9h10"/>
+            <path d="M7 15h6"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 data-i18n="appTitle">ScanForge</h1>
+          <div class="brand-sub">
+            <span class="offline-dot" aria-hidden="true"></span>
+            <span data-i18n="appSubtitle">100% офлайн симулятор сканера</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <input id="file-input" type="file" accept="application/pdf,.pdf,image/png,image/jpeg,image/webp" multiple class="visually-hidden">
+        <button type="button" class="btn" id="header-open-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span data-i18n="openBtn">Відкрити PDF / фото</span>
+        </button>
+
+        <div class="lang-switch" role="group" id="lang-switch" aria-label="Мова інтерфейсу">
+          <button type="button" class="lang-btn" data-lang="uk" aria-pressed="true">UA</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+
+        <button type="button" class="btn btn-icon" id="theme-toggle" aria-label="Перемкнути тему оформлення">
+          <svg id="theme-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="controls-panel" id="controls-panel" aria-label="Налаштування сканування">
+        <section class="panel-section">
+          <h2 class="section-title" data-i18n="sectionPresets">Готові профілі</h2>
+          <div class="preset-grid" id="preset-grid">
+            <button type="button" class="preset-btn" data-preset="office-color" aria-pressed="true">
+              <span class="preset-name" data-i18n="presetOfficeColor">Офісний колір</span>
+              <span class="preset-desc" data-i18n="presetOfficeColorDesc">Природний скан з МФУ</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="office-gray" aria-pressed="false">
+              <span class="preset-name" data-i18n="presetOfficeGray">Ч/Б МФУ (сірий)</span>
+              <span class="preset-desc" data-i18n="presetOfficeGrayDesc">Класичний офісний сірий</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="xerox" aria-pressed="false">
+              <span class="preset-name" data-i18n="presetXerox">Ксерокс / Старий</span>
+              <span class="preset-desc" data-i18n="presetXeroxDesc">Контраст, пил, нахил</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="phone" aria-pressed="false">
+              <span class="preset-name" data-i18n="presetPhone">Фото документа</span>
+              <span class="preset-desc" data-i18n="presetPhoneDesc">Теплий тон, тінь країв</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="subtle" aria-pressed="false">
+              <span class="preset-name" data-i18n="presetSubtle">Легкий скан</span>
+              <span class="preset-desc" data-i18n="presetSubtleDesc">Ледь помітний, чіткий</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="bw-sharp" aria-pressed="false">
+              <span class="preset-name" data-i18n="presetBwSharp">Контрастний ч/б</span>
+              <span class="preset-desc" data-i18n="presetBwSharpDesc">Як з документ-сканера</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <h2 class="section-title" data-i18n="sectionColorPaper">Колір та папір</h2>
+
+          <div class="control-row">
+            <span class="control-val" style="color:var(--text);font-weight:500;" data-i18n="colorModeLabel">Колірний режим</span>
+            <div class="segmented-group" id="color-mode-group" role="radiogroup" aria-label="Колірний режим">
+              <input type="radio" name="colorMode" id="mode-color" value="color" checked>
+              <label for="mode-color" data-i18n="modeColor">Колір</label>
+              <input type="radio" name="colorMode" id="mode-gray" value="grayscale">
+              <label for="mode-gray" data-i18n="modeGray">Сірий</label>
+              <input type="radio" name="colorMode" id="mode-bw" value="bw">
+              <label for="mode-bw" data-i18n="modeBw">Ч/Б</label>
+            </div>
+          </div>
+
+          <div class="control-row">
+            <span class="control-val" style="color:var(--text);font-weight:500;" data-i18n="paperTintLabel">Відтінок паперу</span>
+            <div class="tint-grid" id="paper-tint-group" role="radiogroup" aria-label="Відтінок паперу">
+              <div class="tint-option">
+                <input type="radio" name="paperTint" id="tint-white" value="white" checked>
+                <label for="tint-white">
+                  <span class="tint-swatch" style="background:#f9f9f7;"></span>
+                  <span data-i18n="tintWhite">Білий</span>
+                </label>
+              </div>
+              <div class="tint-option">
+                <input type="radio" name="paperTint" id="tint-warm" value="warm">
+                <label for="tint-warm">
+                  <span class="tint-swatch" style="background:#f5efe1;"></span>
+                  <span data-i18n="tintWarm">Теплий</span>
+                </label>
+              </div>
+              <div class="tint-option">
+                <input type="radio" name="paperTint" id="tint-cool" value="cool">
+                <label for="tint-cool">
+                  <span class="tint-swatch" style="background:#eef3f8;"></span>
+                  <span data-i18n="tintCool">Холодний</span>
+                </label>
+              </div>
+              <div class="tint-option">
+                <input type="radio" name="paperTint" id="tint-aged" value="aged">
+                <label for="tint-aged">
+                  <span class="tint-swatch" style="background:#ede2c8;"></span>
+                  <span data-i18n="tintAged">Старий</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <h2 class="section-title" data-i18n="sectionWatermark">Ватермарка / Штамп</h2>
+          <input id="overlay-input" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" multiple class="visually-hidden">
+          <button type="button" class="btn btn-subtle" id="add-overlay-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+            <span data-i18n="addOverlayBtn">Додати PNG / штамп</span>
+          </button>
+
+          <div class="overlay-list" id="overlay-list" hidden></div>
+
+          <div class="overlay-editor" id="overlay-editor" hidden>
+            <p class="overlay-hint" data-i18n="overlayHint">Перетягуйте картинку прямо по документу або тягніть за синій кутик для зміни розміру.</p>
+
+            <div class="control-row">
+              <div class="control-head">
+                <label for="ov-size" data-i18n="ovLabelSize">Розмір</label>
+                <output class="control-val" id="val-ov-size" for="ov-size">35%</output>
+              </div>
+              <input type="range" id="ov-size" min="5" max="100" step="1" value="35">
+            </div>
+
+            <div class="control-row">
+              <div class="control-head">
+                <label for="ov-opacity" data-i18n="ovLabelOpacity">Прозорість</label>
+                <output class="control-val" id="val-ov-opacity" for="ov-opacity">80%</output>
+              </div>
+              <input type="range" id="ov-opacity" min="5" max="100" step="1" value="80">
+            </div>
+
+            <div class="control-row">
+              <div class="control-head">
+                <label for="ov-rotation" data-i18n="ovLabelRotation">Поворот</label>
+                <output class="control-val" id="val-ov-rotation" for="ov-rotation">0°</output>
+              </div>
+              <input type="range" id="ov-rotation" min="-180" max="180" step="1" value="0">
+            </div>
+
+            <div class="control-row">
+              <span class="control-val" style="color:var(--text);font-weight:500;" data-i18n="ovLabelBlend">Накладання</span>
+              <div class="segmented-group segmented-two" id="ov-blend-group" role="radiogroup" aria-label="Накладання">
+                <input type="radio" name="ovBlend" id="ov-blend-normal" value="normal" checked>
+                <label for="ov-blend-normal" data-i18n="ovBlendNormal">Звичайне</label>
+                <input type="radio" name="ovBlend" id="ov-blend-multiply" value="multiply">
+                <label for="ov-blend-multiply" data-i18n="ovBlendMultiply">Як чорнило</label>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <div class="control-head">
+                <label for="ov-scope" data-i18n="ovLabelScope">Сторінки</label>
+              </div>
+              <select id="ov-scope">
+                <option value="current" data-i18n="ovScopeCurrent">Лише ця сторінка</option>
+                <option value="all" data-i18n="ovScopeAll">Усі сторінки</option>
+                <option value="last" data-i18n="ovScopeLast">Тільки остання сторінка</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <h2 class="section-title" data-i18n="sectionParams">Параметри сканера</h2>
+
+          <div class="control-row">
+            <div class="control-head">
+              <label for="ctrl-skew" data-i18n="labelSkew">Нахил сторінок</label>
+              <output class="control-val" id="val-skew" for="ctrl-skew">±0.8°</output>
+            </div>
+            <input type="range" id="ctrl-skew" min="0" max="3" step="0.1" value="0.8">
+          </div>
+
+          <div class="control-row">
+            <div class="control-head">
+              <label for="ctrl-noise" data-i18n="labelNoise">Зернистість / шум</label>
+              <output class="control-val" id="val-noise" for="ctrl-noise">22%</output>
+            </div>
+            <input type="range" id="ctrl-noise" min="0" max="100" step="1" value="22">
+          </div>
+
+          <div class="control-row">
+            <div class="control-head">
+              <label for="ctrl-blur" data-i18n="labelBlur">М'якість оптики</label>
+              <output class="control-val" id="val-blur" for="ctrl-blur">0.4 px</output>
+            </div>
+            <input type="range" id="ctrl-blur" min="0" max="1.5" step="0.1" value="0.4">
+          </div>
+
+          <div class="control-row">
+            <div class="control-head">
+              <label for="ctrl-lighting" data-i18n="labelLighting">Нерівномірне світло / тіні</label>
+              <output class="control-val" id="val-lighting" for="ctrl-lighting">28%</output>
+            </div>
+            <input type="range" id="ctrl-lighting" min="0" max="100" step="1" value="28">
+          </div>
+
+          <div class="control-row">
+            <div class="control-head">
+              <label for="ctrl-contrast" data-i18n="labelContrast">Контраст</label>
+              <output class="control-val" id="val-contrast" for="ctrl-contrast">108%</output>
+            </div>
+            <input type="range" id="ctrl-contrast" min="80" max="160" step="1" value="108">
+          </div>
+
+          <div class="control-row">
+            <div class="control-head">
+              <label for="ctrl-brightness" data-i18n="labelBrightness">Яскравість</label>
+              <output class="control-val" id="val-brightness" for="ctrl-brightness">99%</output>
+            </div>
+            <input type="range" id="ctrl-brightness" min="85" max="115" step="1" value="99">
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <h2 class="section-title" data-i18n="sectionArtifacts">Артефакти сканування</h2>
+          <div class="check-list">
+            <label class="check-item" for="ctrl-tonerLift">
+              <input type="checkbox" id="ctrl-tonerLift" checked>
+              <span data-i18n="checkTonerLift">Реалістичний чорний тонер (без #000)</span>
+            </label>
+            <label class="check-item" for="ctrl-paperEdge">
+              <input type="checkbox" id="ctrl-paperEdge" checked>
+              <span data-i18n="checkPaperEdge">Легка межа аркуша / кришка сканера</span>
+            </label>
+            <label class="check-item" for="ctrl-dust">
+              <input type="checkbox" id="ctrl-dust" checked>
+              <span data-i18n="checkDust">Дрібний пил на склі</span>
+            </label>
+            <label class="check-item" for="ctrl-streaks">
+              <input type="checkbox" id="ctrl-streaks">
+              <span data-i18n="checkStreaks">Ледь помітні смужки протяжки</span>
+            </label>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <h2 class="section-title" data-i18n="sectionExport">Якість PDF на виході</h2>
+          <div class="control-row">
+            <div class="control-head">
+              <label for="ctrl-dpi" data-i18n="labelDpi">Роздільна здатність (DPI)</label>
+            </div>
+            <select id="ctrl-dpi">
+              <option value="120" data-i18n="dpi120">120 DPI — компактний файл</option>
+              <option value="150" selected data-i18n="dpi150">150 DPI — стандартний скан (рекомендовано)</option>
+              <option value="200" data-i18n="dpi200">200 DPI — чіткий офісний скан</option>
+              <option value="300" data-i18n="dpi300">300 DPI — висока деталізація</option>
+            </select>
+          </div>
+
+          <div class="control-row">
+            <div class="control-head">
+              <label for="ctrl-jpeg" data-i18n="labelJpeg">Якість JPEG</label>
+              <output class="control-val" id="val-jpeg" for="ctrl-jpeg">80%</output>
+            </div>
+            <input type="range" id="ctrl-jpeg" min="50" max="95" step="1" value="80">
+          </div>
+
+          <div class="inline-actions">
+            <button type="button" class="btn btn-subtle" id="reroll-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10"/>
+                <polyline points="1 20 1 14 7 14"/>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+              </svg>
+              <span data-i18n="rerollBtn">Інший нахил і пил</span>
+            </button>
+            <button type="button" class="btn" id="reset-btn" data-i18n="resetBtn">Скинути</button>
+          </div>
+        </section>
+      </aside>
+
+      <main class="stage-column" id="stage-column">
+        <div class="drag-overlay" aria-hidden="true">
+          <div class="drag-overlay-label" data-i18n="dragOverlay">Відпустіть PDF або зображення, щоб відкрити</div>
+        </div>
+
+        <div class="stage-toolbar" id="stage-toolbar" hidden>
+          <div class="file-meta">
+            <span class="file-name" id="file-name">document.pdf</span>
+            <span class="badge" id="page-count-badge">1 стор.</span>
+          </div>
+
+          <div class="toolbar-group">
+            <div class="view-tabs" id="view-tabs" role="group" aria-label="Режим перегляду">
+              <button type="button" class="view-tab" data-view="scan" aria-pressed="true" data-i18n="viewScan">Скан</button>
+              <button type="button" class="view-tab" data-view="compare" aria-pressed="false" data-i18n="viewCompare">Порівняння</button>
+              <button type="button" class="view-tab" data-view="original" aria-pressed="false" data-i18n="viewOriginal">Оригінал</button>
+            </div>
+
+            <button type="button" class="btn btn-subtle" id="zoom-toggle" aria-pressed="false" style="min-height:32px;padding:4px 10px;font-size:12.5px;">100%</button>
+
+            <div class="page-nav" id="page-nav">
+              <button type="button" class="btn btn-icon" id="prev-page-btn" aria-label="Попередня сторінка" style="min-height:32px;min-width:32px;padding:4px;">‹</button>
+              <span class="page-indicator" id="page-indicator">1 / 1</span>
+              <button type="button" class="btn btn-icon" id="next-page-btn" aria-label="Наступна сторінка" style="min-height:32px;min-width:32px;padding:4px;">›</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-viewport" id="stage-viewport">
+          <div class="dropzone" id="dropzone">
+            <div class="dropzone-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="12" y1="18" x2="12" y2="12"/>
+                <polyline points="9 15 12 12 15 15"/>
+              </svg>
+            </div>
+            <h2 data-i18n="dropTitle">Перетягніть PDF сюди</h2>
+            <p data-i18n="dropDesc">Або виберіть PDF-документ чи кілька зображень (PNG, JPG, WebP). Усе обробляється офлайн на вашому комп'ютері — жоден файл нікуди не завантажується.</p>
+            <div class="dropzone-actions">
+              <button type="button" class="btn btn-primary" id="dropzone-open-btn" data-i18n="chooseFileBtn">Вибрати файл</button>
+              <button type="button" class="btn" id="sample-btn" data-i18n="sampleBtn">Спробувати тестовий документ</button>
+            </div>
+          </div>
+
+          <div class="preview-frame" id="preview-frame" hidden>
+            <canvas id="scan-canvas" aria-label="Попередній перегляд відсканованої сторінки"></canvas>
+            <div class="overlay-layer" id="overlay-layer"></div>
+            <div class="compare-original-wrap" id="compare-wrap" hidden>
+              <canvas id="orig-canvas" aria-hidden="true"></canvas>
+            </div>
+            <span class="compare-tag compare-tag-left" id="tag-orig" data-i18n="viewOriginal" hidden>Оригінал</span>
+            <span class="compare-tag compare-tag-right" id="tag-scan" data-i18n="viewScan" hidden>Скан</span>
+            <div class="compare-divider" id="compare-divider" role="slider" tabindex="0" aria-label="Межа порівняння оригіналу та скану" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" hidden>
+              <div class="compare-handle" aria-hidden="true">↔</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="export-bar">
+          <div class="status-area">
+            <div class="status-text" id="status-text" role="status" aria-live="polite">Завантажте PDF або зображення, щоб почати.</div>
+            <progress id="export-progress" max="100" value="0" aria-label="Прогрес створення скан-PDF" hidden></progress>
+          </div>
+
+          <div class="export-actions">
+            <button type="button" class="btn" id="cancel-export-btn" data-i18n="cancelBtn" hidden>Скасувати</button>
+            <button type="button" class="btn" id="export-jpg-btn" data-i18n="exportJpgBtn" disabled>Сторінку як JPG</button>
+            <button type="button" class="btn btn-primary" id="export-pdf-btn" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span data-i18n="exportPdfBtn">Зберегти скан-PDF</span>
+            </button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- __INLINE_LIBS__ -->
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------- Internationalization (UA / EN) ---------- */
+      const I18N = {
+        uk: {
+          pageTitle: 'ScanForge — Офлайн симулятор сканера',
+          appTitle: 'ScanForge',
+          appSubtitle: '100% офлайн симулятор сканера',
+          openBtn: 'Відкрити PDF / фото',
+          langAria: 'Мова інтерфейсу',
+          themeLightAria: 'Увімкнути світлу тему',
+          themeDarkAria: 'Увімкнути темну тему',
+          controlsAria: 'Налаштування сканування',
+          sectionPresets: 'Готові профілі',
+          presetOfficeColor: 'Офісний колір',
+          presetOfficeColorDesc: 'Природний скан з МФУ',
+          presetOfficeGray: 'Ч/Б МФУ (сірий)',
+          presetOfficeGrayDesc: 'Класичний офісний сірий',
+          presetXerox: 'Ксерокс / Старий',
+          presetXeroxDesc: 'Контраст, пил, нахил',
+          presetPhone: 'Фото документа',
+          presetPhoneDesc: 'Теплий тон, тінь країв',
+          presetSubtle: 'Легкий скан',
+          presetSubtleDesc: 'Ледь помітний, чіткий',
+          presetBwSharp: 'Контрастний ч/б',
+          presetBwSharpDesc: 'Як з документ-сканера',
+          sectionColorPaper: 'Колір та папір',
+          sectionWatermark: 'Ватермарка / Штамп',
+          addOverlayBtn: 'Додати PNG / штамп',
+          overlayHint: 'Перетягуйте картинку прямо по документу або тягніть за синій кутик для зміни розміру.',
+          ovLabelSize: 'Розмір',
+          ovLabelOpacity: 'Прозорість',
+          ovLabelRotation: 'Поворот',
+          ovLabelBlend: 'Накладання',
+          ovBlendNormal: 'Звичайне',
+          ovBlendMultiply: 'Як чорнило',
+          ovLabelScope: 'Сторінки',
+          ovScopeCurrent: 'Лише ця сторінка',
+          ovScopeAll: 'Усі сторінки',
+          ovScopeLast: 'Тільки остання сторінка',
+          ovScopePageShort: (p) => `Стор. ${p}`,
+          ovScopeAllShort: 'Усі стор.',
+          ovScopeLastShort: 'Остання',
+          ovDeleteAria: 'Видалити елемент',
+          ovErrorStatus: (msg) => `Не вдалося додати зображення: ${msg}`,
+          colorModeLabel: 'Колірний режим',
+          modeColor: 'Колір',
+          modeGray: 'Сірий',
+          modeBw: 'Ч/Б',
+          paperTintLabel: 'Відтінок паперу',
+          tintWhite: 'Білий',
+          tintWarm: 'Теплий',
+          tintCool: 'Холодний',
+          tintAged: 'Старий',
+          sectionParams: 'Параметри сканера',
+          labelSkew: 'Нахил сторінок',
+          labelNoise: 'Зернистість / шум',
+          labelBlur: 'М\'якість оптики',
+          labelLighting: 'Нерівномірне світло / тіні',
+          labelContrast: 'Контраст',
+          labelBrightness: 'Яскравість',
+          sectionArtifacts: 'Артефакти сканування',
+          checkTonerLift: 'Реалістичний чорний тонер (без #000)',
+          checkPaperEdge: 'Легка межа аркуша / кришка сканера',
+          checkDust: 'Дрібний пил на склі',
+          checkStreaks: 'Ледь помітні смужки протяжки',
+          sectionExport: 'Якість PDF на виході',
+          labelDpi: 'Роздільна здатність (DPI)',
+          dpi120: '120 DPI — компактний файл',
+          dpi150: '150 DPI — стандартний скан (рекомендовано)',
+          dpi200: '200 DPI — чіткий офісний скан',
+          dpi300: '300 DPI — висока деталізація',
+          labelJpeg: 'Якість JPEG',
+          rerollBtn: 'Інший нахил і пил',
+          resetBtn: 'Скинути',
+          dragOverlay: 'Відпустіть PDF або зображення, щоб відкрити',
+          viewGroupAria: 'Режим перегляду',
+          viewScan: 'Скан',
+          viewCompare: 'Порівняння',
+          viewOriginal: 'Оригінал',
+          zoomFit: 'Умістити',
+          zoomActual: '100%',
+          prevPageAria: 'Попередня сторінка',
+          nextPageAria: 'Наступна сторінка',
+          dropTitle: 'Перетягніть PDF сюди',
+          dropDesc: 'Або виберіть PDF-документ чи кілька зображень (PNG, JPG, WebP). Усе обробляється офлайн на вашому комп\'ютері — жоден файл нікуди не завантажується.',
+          chooseFileBtn: 'Вибрати файл',
+          sampleBtn: 'Спробувати тестовий документ',
+          scanCanvasAria: 'Попередній перегляд відсканованої сторінки',
+          compareAria: 'Межа порівняння оригіналу та скану',
+          progressAria: 'Прогрес створення скан-PDF',
+          cancelBtn: 'Скасувати',
+          exportJpgBtn: 'Сторінку як JPG',
+          exportPdfBtn: 'Зберегти скан-PDF',
+          pageShort: (n) => `${n} стор.`,
+          pluralPages: (n) => {
+            const mod10 = n % 10;
+            const mod100 = n % 100;
+            if (mod10 === 1 && mod100 !== 11) return 'сторінка';
+            if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'сторінки';
+            return 'сторінок';
+          },
+          statusIdle: 'Завантажте PDF або зображення, щоб почати.',
+          statusReady: (n, pagesWord, dpi) => `Готово до збереження (${n} ${pagesWord}, ${dpi} DPI).`,
+          statusRendering: (cur, total) => `Рендеринг сторінки ${cur} з ${total}...`,
+          statusOpening: (name) => `Відкриваю ${name}...`,
+          statusLoadingImages: 'Завантажую зображення...',
+          statusUnsupported: 'Підтримуються файли PDF, PNG, JPG та WebP.',
+          statusPdfError: (msg) => `Не вдалося прочитати PDF: ${msg || 'можливо, файл пошкоджений або захищений паролем.'}`,
+          statusImgError: (msg) => `Помилка завантаження зображень: ${msg}`,
+          statusRenderError: (msg) => `Помилка рендерингу: ${msg}`,
+          statusJpgGen: (p, dpi) => `Генерую JPG сторінки ${p} (${dpi} DPI)...`,
+          statusJpgSaved: (name, kb) => `Збережено ${name} (${kb} КБ).`,
+          statusJpgError: (msg) => `Помилка експорту JPG: ${msg}`,
+          statusScanningPage: (p, total, dpi) => `Сканування сторінки ${p} з ${total} (${dpi} DPI)...`,
+          statusAssembling: 'Збираю фінальний PDF...',
+          statusCancelled: 'Створення PDF скасовано.',
+          statusPdfSaved: (name, size) => `Готово! Збережено ${name} (${size}).`,
+          statusPdfErrorExport: (msg) => `Помилка створення PDF: ${msg}`,
+          sizeKb: (kb) => `${kb} КБ`,
+          sizeMb: (mb) => `${mb} МБ`,
+          multiImgSuffix: '_та_інші.pdf',
+          sampleFileName: 'zrazok_dokumenta.pdf',
+          sampleDoc: {
+            title: 'ДОВІДКА ПРО ПІДТВЕРДЖЕННЯ ДОКУМЕНТА',
+            subtitle: 'м. Київ • 10 грудня 2026 р. • Вих. № 418/26',
+            lines: [
+              'Цим документом підтверджується, що тестовий макет сформовано',
+              'локально для перевірки реалістичності ефекту офісного сканування.',
+              '',
+              'Зверніть увагу на поведінку дрібного шрифту, ліній таблиці, кольорової',
+              'печатки та підпису під час зміни профілів і повзунків ліворуч.'
+            ],
+            colNum: '№',
+            colParam: 'Найменування параметра',
+            colVal: 'Значення',
+            rows: [
+              ['1', 'Режим обробки файлів', '100% офлайн'],
+              ['2', 'Формат вихідного документа', 'PDF (растровий скан)'],
+              ['3', 'Орієнтовна роздільність', '150–300 DPI']
+            ],
+            stampTop: 'ЗРАЗОК ПЕЧАТКИ',
+            stampMid: 'ДЛЯ ПЕРЕВІРКИ',
+            stampBot: 'ЄДРПОУ 00000000',
+            signRole: 'Керівник підрозділу',
+            signName: 'О. В. Коваленко'
+          }
+        },
+        en: {
+          pageTitle: 'ScanForge — Offline PDF Scanner Simulator',
+          appTitle: 'ScanForge',
+          appSubtitle: '100% offline PDF scanner simulator',
+          openBtn: 'Open PDF / Image',
+          langAria: 'Interface language',
+          themeLightAria: 'Switch to light theme',
+          themeDarkAria: 'Switch to dark theme',
+          controlsAria: 'Scanner settings',
+          sectionPresets: 'Presets',
+          presetOfficeColor: 'Office Color',
+          presetOfficeColorDesc: 'Natural MFP color scan',
+          presetOfficeGray: 'Office Grayscale',
+          presetOfficeGrayDesc: 'Classic B&W MFP gray',
+          presetXerox: 'Xerox / Vintage',
+          presetXeroxDesc: 'Contrast, dust, skew',
+          presetPhone: 'Phone Photo',
+          presetPhoneDesc: 'Warm tone, edge shadow',
+          presetSubtle: 'Subtle Scan',
+          presetSubtleDesc: 'Clean, barely skewed',
+          presetBwSharp: 'Crisp B&W',
+          presetBwSharpDesc: 'High-contrast doc scan',
+          sectionColorPaper: 'Color & Paper',
+          sectionWatermark: 'Watermark / Stamp',
+          addOverlayBtn: 'Add PNG / Stamp',
+          overlayHint: 'Drag the image directly on the page or pull the blue corner handle to resize.',
+          ovLabelSize: 'Size',
+          ovLabelOpacity: 'Opacity',
+          ovLabelRotation: 'Rotation',
+          ovLabelBlend: 'Blend mode',
+          ovBlendNormal: 'Normal',
+          ovBlendMultiply: 'Ink (Multiply)',
+          ovLabelScope: 'Apply to pages',
+          ovScopeCurrent: 'This page only',
+          ovScopeAll: 'All pages',
+          ovScopeLast: 'Last page only',
+          ovScopePageShort: (p) => `Page ${p}`,
+          ovScopeAllShort: 'All pages',
+          ovScopeLastShort: 'Last page',
+          ovDeleteAria: 'Remove overlay',
+          ovErrorStatus: (msg) => `Failed to load overlay image: ${msg}`,
+          colorModeLabel: 'Color mode',
+          modeColor: 'Color',
+          modeGray: 'Gray',
+          modeBw: 'B&W',
+          paperTintLabel: 'Paper tint',
+          tintWhite: 'White',
+          tintWarm: 'Warm',
+          tintCool: 'Cool',
+          tintAged: 'Aged',
+          sectionParams: 'Scanner Parameters',
+          labelSkew: 'Page skew',
+          labelNoise: 'Sensor grain / noise',
+          labelBlur: 'Optical softness',
+          labelLighting: 'Uneven lighting / shadows',
+          labelContrast: 'Contrast',
+          labelBrightness: 'Brightness',
+          sectionArtifacts: 'Scan Artifacts',
+          checkTonerLift: 'Realistic black toner (no pure #000)',
+          checkPaperEdge: 'Subtle page edge / scanner lid',
+          checkDust: 'Tiny dust specks on glass',
+          checkStreaks: 'Faint feeder streaks',
+          sectionExport: 'Output PDF Quality',
+          labelDpi: 'Resolution (DPI)',
+          dpi120: '120 DPI — compact file',
+          dpi150: '150 DPI — standard scan (recommended)',
+          dpi200: '200 DPI — sharp office scan',
+          dpi300: '300 DPI — high detail',
+          labelJpeg: 'JPEG quality',
+          rerollBtn: 'Reroll skew & dust',
+          resetBtn: 'Reset',
+          dragOverlay: 'Drop PDF or images to open',
+          viewGroupAria: 'Preview mode',
+          viewScan: 'Scan',
+          viewCompare: 'Compare',
+          viewOriginal: 'Original',
+          zoomFit: 'Fit',
+          zoomActual: '100%',
+          prevPageAria: 'Previous page',
+          nextPageAria: 'Next page',
+          dropTitle: 'Drop your PDF here',
+          dropDesc: 'Or choose a PDF document or images (PNG, JPG, WebP). Everything is processed 100% offline on your computer — files never leave your device.',
+          chooseFileBtn: 'Choose file',
+          sampleBtn: 'Try sample document',
+          scanCanvasAria: 'Scanned page preview',
+          compareAria: 'Original vs Scan comparison slider',
+          progressAria: 'PDF export progress',
+          cancelBtn: 'Cancel',
+          exportJpgBtn: 'Save Page (JPG)',
+          exportPdfBtn: 'Save Scanned PDF',
+          pageShort: (n) => `${n} ${n === 1 ? 'pg.' : 'pgs.'}`,
+          pluralPages: (n) => (n === 1 ? 'page' : 'pages'),
+          statusIdle: 'Load a PDF or image to get started.',
+          statusReady: (n, pagesWord, dpi) => `Ready to save (${n} ${pagesWord}, ${dpi} DPI).`,
+          statusRendering: (cur, total) => `Rendering page ${cur} of ${total}...`,
+          statusOpening: (name) => `Opening ${name}...`,
+          statusLoadingImages: 'Loading images...',
+          statusUnsupported: 'Supported formats: PDF, PNG, JPG, and WebP.',
+          statusPdfError: (msg) => `Could not read PDF: ${msg || 'file may be corrupted or password-protected.'}`,
+          statusImgError: (msg) => `Failed to load images: ${msg}`,
+          statusRenderError: (msg) => `Render error: ${msg}`,
+          statusJpgGen: (p, dpi) => `Generating JPG for page ${p} (${dpi} DPI)...`,
+          statusJpgSaved: (name, kb) => `Saved ${name} (${kb} KB).`,
+          statusJpgError: (msg) => `JPG export error: ${msg}`,
+          statusScanningPage: (p, total, dpi) => `Scanning page ${p} of ${total} (${dpi} DPI)...`,
+          statusAssembling: 'Assembling final PDF...',
+          statusCancelled: 'PDF export cancelled.',
+          statusPdfSaved: (name, size) => `Done! Saved ${name} (${size}).`,
+          statusPdfErrorExport: (msg) => `PDF export error: ${msg}`,
+          sizeKb: (kb) => `${kb} KB`,
+          sizeMb: (mb) => `${mb} MB`,
+          multiImgSuffix: '_and_more.pdf',
+          sampleFileName: 'sample_document.pdf',
+          sampleDoc: {
+            title: 'DOCUMENT VERIFICATION CERTIFICATE',
+            subtitle: 'Kyiv, Ukraine • December 10, 2026 • Ref. No. 418/26',
+            lines: [
+              'This document confirms that the sample sheet was generated locally',
+              'to preview realistic office flatbed and feeder scanner effects.',
+              '',
+              'Inspect how fine typography, table lines, color ink stamp, and',
+              'handwritten signature react as you adjust presets and sliders.'
+            ],
+            colNum: '#',
+            colParam: 'Parameter',
+            colVal: 'Value',
+            rows: [
+              ['1', 'File processing mode', '100% Offline'],
+              ['2', 'Output document format', 'PDF (rasterized scan)'],
+              ['3', 'Target resolution', '150–300 DPI']
+            ],
+            stampTop: 'SAMPLE STAMP',
+            stampMid: 'VERIFIED COPY',
+            stampBot: 'ID 00000000',
+            signRole: 'Department Lead',
+            signName: 'O. V. Kovalenko'
+          }
+        }
+      };
+
+      function detectInitialLang() {
+        try {
+          const saved = localStorage.getItem('scan-sim-lang');
+          if (saved === 'uk' || saved === 'en') return saved;
+        } catch {}
+        const nav = (navigator.language || 'uk').toLowerCase();
+        return nav.startsWith('uk') ? 'uk' : 'en';
+      }
+
+      /* ---------- Presets & State ---------- */
+      const PAPER_TINTS = {
+        white: [250, 250, 247],
+        warm:  [245, 239, 225],
+        cool:  [239, 244, 249],
+        aged:  [236, 224, 198]
+      };
+
+      const PRESETS = {
+        'office-color': {
+          colorMode: 'color',
+          paperTint: 'white',
+          skew: 0.8,
+          noise: 22,
+          blur: 0.4,
+          lighting: 28,
+          contrast: 108,
+          brightness: 99,
+          tonerLift: true,
+          paperEdge: true,
+          dust: true,
+          streaks: false,
+          dpi: 150,
+          jpeg: 80
+        },
+        'office-gray': {
+          colorMode: 'grayscale',
+          paperTint: 'white',
+          skew: 0.9,
+          noise: 26,
+          blur: 0.4,
+          lighting: 32,
+          contrast: 114,
+          brightness: 99,
+          tonerLift: true,
+          paperEdge: true,
+          dust: true,
+          streaks: false,
+          dpi: 150,
+          jpeg: 78
+        },
+        'xerox': {
+          colorMode: 'grayscale',
+          paperTint: 'aged',
+          skew: 1.5,
+          noise: 46,
+          blur: 0.6,
+          lighting: 52,
+          contrast: 132,
+          brightness: 97,
+          tonerLift: true,
+          paperEdge: true,
+          dust: true,
+          streaks: true,
+          dpi: 150,
+          jpeg: 70
+        },
+        'phone': {
+          colorMode: 'color',
+          paperTint: 'warm',
+          skew: 1.2,
+          noise: 30,
+          blur: 0.3,
+          lighting: 68,
+          contrast: 112,
+          brightness: 96,
+          tonerLift: true,
+          paperEdge: true,
+          dust: false,
+          streaks: false,
+          dpi: 150,
+          jpeg: 78
+        },
+        'subtle': {
+          colorMode: 'color',
+          paperTint: 'white',
+          skew: 0.4,
+          noise: 11,
+          blur: 0.2,
+          lighting: 14,
+          contrast: 104,
+          brightness: 100,
+          tonerLift: true,
+          paperEdge: false,
+          dust: false,
+          streaks: false,
+          dpi: 200,
+          jpeg: 86
+        },
+        'bw-sharp': {
+          colorMode: 'bw',
+          paperTint: 'white',
+          skew: 0.7,
+          noise: 20,
+          blur: 0.3,
+          lighting: 22,
+          contrast: 138,
+          brightness: 102,
+          tonerLift: true,
+          paperEdge: true,
+          dust: true,
+          streaks: false,
+          dpi: 200,
+          jpeg: 80
+        }
+      };
+
+      const state = {
+        lang: detectInitialLang(),
+        settings: Object.assign({}, PRESETS['office-color'], { seed: Math.floor(Math.random() * 1e6) + 1 }),
+        activePreset: 'office-color',
+        sourceType: null, // 'pdf' | 'images' | 'sample'
+        fileName: '',
+        pdfDoc: null,
+        imageSources: [],
+        numPages: 0,
+        currentPage: 1,
+        viewMode: 'scan',
+        comparePos: 50,
+        zoomActual: false,
+        isExporting: false,
+        cancelExport: false,
+        cachedOrigPage: -1,
+        cachedOrigCanvas: null,
+        renderTimer: null,
+        overlays: [],
+        selectedOverlayId: null,
+        interactingOverlayId: null
+      };
+
+      function t(key) {
+        return (I18N[state.lang] && I18N[state.lang][key]) || I18N.uk[key];
+      }
+
+      /* ---------- DOM References ---------- */
+      const $ = (id) => document.getElementById(id);
+      const fileInput = $('file-input');
+      const stageColumn = $('stage-column');
+      const stageToolbar = $('stage-toolbar');
+      const dropzone = $('dropzone');
+      const previewFrame = $('preview-frame');
+      const scanCanvas = $('scan-canvas');
+      const origCanvas = $('orig-canvas');
+      const compareWrap = $('compare-wrap');
+      const compareDivider = $('compare-divider');
+      const tagOrig = $('tag-orig');
+      const tagScan = $('tag-scan');
+      const fileNameEl = $('file-name');
+      const pageCountBadge = $('page-count-badge');
+      const pageIndicator = $('page-indicator');
+      const prevPageBtn = $('prev-page-btn');
+      const nextPageBtn = $('next-page-btn');
+      const exportPdfBtn = $('export-pdf-btn');
+      const exportJpgBtn = $('export-jpg-btn');
+      const cancelExportBtn = $('cancel-export-btn');
+      const exportProgress = $('export-progress');
+      const statusText = $('status-text');
+      const zoomToggle = $('zoom-toggle');
+      const overlayInput = $('overlay-input');
+      const overlayList = $('overlay-list');
+      const overlayEditor = $('overlay-editor');
+      const overlayLayer = $('overlay-layer');
+
+      /* ---------- Apply Language ---------- */
+      function applyLanguage(lang) {
+        state.lang = lang === 'en' ? 'en' : 'uk';
+        try { localStorage.setItem('scan-sim-lang', state.lang); } catch {}
+
+        document.documentElement.lang = state.lang;
+        document.title = t('pageTitle');
+
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          const val = t(key);
+          if (typeof val === 'string') el.textContent = val;
+        });
+
+        document.querySelectorAll('.lang-btn').forEach((btn) => {
+          btn.setAttribute('aria-pressed', btn.dataset.lang === state.lang ? 'true' : 'false');
+        });
+
+        $('lang-switch').setAttribute('aria-label', t('langAria'));
+        $('controls-panel').setAttribute('aria-label', t('controlsAria'));
+        $('color-mode-group').setAttribute('aria-label', t('colorModeLabel'));
+        $('paper-tint-group').setAttribute('aria-label', t('paperTintLabel'));
+        $('ov-blend-group').setAttribute('aria-label', t('ovLabelBlend'));
+        $('view-tabs').setAttribute('aria-label', t('viewGroupAria'));
+        prevPageBtn.setAttribute('aria-label', t('prevPageAria'));
+        nextPageBtn.setAttribute('aria-label', t('nextPageAria'));
+        scanCanvas.setAttribute('aria-label', t('scanCanvasAria'));
+        compareDivider.setAttribute('aria-label', t('compareAria'));
+        exportProgress.setAttribute('aria-label', t('progressAria'));
+        zoomToggle.textContent = state.zoomActual ? t('zoomFit') : t('zoomActual');
+
+        updateThemeIcon();
+        renderOverlayControls();
+        renderOverlayLayer();
+
+        if (!state.numPages) {
+          setStatus(t('statusIdle'));
+        } else {
+          pageCountBadge.textContent = t('pageShort')(state.numPages);
+          if (state.sourceType === 'sample') {
+            loadSampleDocument();
+          } else if (!state.isExporting) {
+            setStatus(t('statusReady')(state.numPages, t('pluralPages')(state.numPages), state.settings.dpi));
+          }
+        }
+      }
+
+      $('lang-switch').addEventListener('click', (e) => {
+        const btn = e.target.closest('.lang-btn');
+        if (!btn || btn.dataset.lang === state.lang) return;
+        applyLanguage(btn.dataset.lang);
+      });
+
+      /* ---------- Seeded PRNG ---------- */
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let tVal = Math.imul(a ^ (a >>> 15), 1 | a);
+          tVal = (tVal + Math.imul(tVal ^ (tVal >>> 7), 61 | tVal)) ^ tVal;
+          return ((tVal ^ (tVal >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      /* ---------- Status Helper ---------- */
+      function setStatus(msg, type = 'normal') {
+        statusText.textContent = msg;
+        statusText.classList.toggle('is-error', type === 'error');
+        statusText.classList.toggle('is-success', type === 'success');
+      }
+
+      /* ---------- Theme Toggle ---------- */
+      const themeToggle = $('theme-toggle');
+      const mediaDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+      function getEffectiveTheme() {
+        const attr = document.documentElement.getAttribute('data-theme');
+        if (attr === 'dark' || attr === 'light') return attr;
+        return mediaDark.matches ? 'dark' : 'light';
+      }
+
+      function updateThemeIcon() {
+        const isDark = getEffectiveTheme() === 'dark';
+        const icon = $('theme-icon');
+        if (isDark) {
+          icon.innerHTML = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
+          themeToggle.setAttribute('aria-label', t('themeLightAria'));
+        } else {
+          icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+          themeToggle.setAttribute('aria-label', t('themeDarkAria'));
+        }
+      }
+
+      themeToggle.addEventListener('click', () => {
+        const next = getEffectiveTheme() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        updateThemeIcon();
+      });
+      mediaDark.addEventListener('change', updateThemeIcon);
+
+      /* ---------- Sync Controls <-> State ---------- */
+      function syncControlsFromState() {
+        const s = state.settings;
+        const modeEl = document.querySelector(`input[name="colorMode"][value="${s.colorMode}"]`);
+        if (modeEl) modeEl.checked = true;
+        const tintEl = document.querySelector(`input[name="paperTint"][value="${s.paperTint}"]`);
+        if (tintEl) tintEl.checked = true;
+
+        $('ctrl-skew').value = s.skew;
+        $('val-skew').textContent = s.skew === 0 ? '0°' : `±${s.skew.toFixed(1)}°`;
+
+        $('ctrl-noise').value = s.noise;
+        $('val-noise').textContent = `${s.noise}%`;
+
+        $('ctrl-blur').value = s.blur;
+        $('val-blur').textContent = `${s.blur.toFixed(1)} px`;
+
+        $('ctrl-lighting').value = s.lighting;
+        $('val-lighting').textContent = `${s.lighting}%`;
+
+        $('ctrl-contrast').value = s.contrast;
+        $('val-contrast').textContent = `${s.contrast}%`;
+
+        $('ctrl-brightness').value = s.brightness;
+        $('val-brightness').textContent = `${s.brightness}%`;
+
+        $('ctrl-tonerLift').checked = s.tonerLift;
+        $('ctrl-paperEdge').checked = s.paperEdge;
+        $('ctrl-dust').checked = s.dust;
+        $('ctrl-streaks').checked = s.streaks;
+
+        $('ctrl-dpi').value = String(s.dpi);
+        $('ctrl-jpeg').value = s.jpeg;
+        $('val-jpeg').textContent = `${s.jpeg}%`;
+
+        document.querySelectorAll('.preset-btn').forEach((btn) => {
+          btn.setAttribute('aria-pressed', btn.dataset.preset === state.activePreset ? 'true' : 'false');
+        });
+      }
+
+      function markCustomPreset() {
+        state.activePreset = null;
+        document.querySelectorAll('.preset-btn').forEach((btn) => btn.setAttribute('aria-pressed', 'false'));
+      }
+
+      function schedulePreviewRender() {
+        if (!state.numPages) return;
+        clearTimeout(state.renderTimer);
+        state.renderTimer = setTimeout(() => {
+          renderCurrentPagePreview();
+        }, 45);
+      }
+
+      /* Wire Presets */
+      $('preset-grid').addEventListener('click', (e) => {
+        const btn = e.target.closest('.preset-btn');
+        if (!btn) return;
+        const key = btn.dataset.preset;
+        if (!PRESETS[key]) return;
+        state.activePreset = key;
+        state.settings = Object.assign({}, PRESETS[key], { seed: state.settings.seed });
+        syncControlsFromState();
+        schedulePreviewRender();
+      });
+
+      /* Wire Radios */
+      document.querySelectorAll('input[name="colorMode"]').forEach((el) => {
+        el.addEventListener('change', () => {
+          state.settings.colorMode = el.value;
+          markCustomPreset();
+          schedulePreviewRender();
+        });
+      });
+
+      document.querySelectorAll('input[name="paperTint"]').forEach((el) => {
+        el.addEventListener('change', () => {
+          state.settings.paperTint = el.value;
+          markCustomPreset();
+          schedulePreviewRender();
+        });
+      });
+
+      /* Wire Sliders */
+      const sliderBindings = [
+        ['ctrl-skew', 'skew', parseFloat, (v) => (v === 0 ? '0°' : `±${v.toFixed(1)}°`)],
+        ['ctrl-noise', 'noise', (v) => parseInt(v, 10), (v) => `${v}%`],
+        ['ctrl-blur', 'blur', parseFloat, (v) => `${v.toFixed(1)} px`],
+        ['ctrl-lighting', 'lighting', (v) => parseInt(v, 10), (v) => `${v}%`],
+        ['ctrl-contrast', 'contrast', (v) => parseInt(v, 10), (v) => `${v}%`],
+        ['ctrl-brightness', 'brightness', (v) => parseInt(v, 10), (v) => `${v}%`],
+        ['ctrl-jpeg', 'jpeg', (v) => parseInt(v, 10), (v) => `${v}%`]
+      ];
+
+      sliderBindings.forEach(([id, key, parseFn, fmtFn]) => {
+        const input = $(id);
+        const out = $(id.replace('ctrl-', 'val-'));
+        input.addEventListener('input', () => {
+          const val = parseFn(input.value);
+          state.settings[key] = val;
+          out.textContent = fmtFn(val);
+          markCustomPreset();
+          if (key !== 'jpeg') schedulePreviewRender();
+        });
+      });
+
+      /* Wire Checkboxes */
+      ['tonerLift', 'paperEdge', 'dust', 'streaks'].forEach((key) => {
+        const el = $(`ctrl-${key}`);
+        el.addEventListener('change', () => {
+          state.settings[key] = el.checked;
+          markCustomPreset();
+          schedulePreviewRender();
+        });
+      });
+
+      /* Wire DPI */
+      $('ctrl-dpi').addEventListener('change', (e) => {
+        state.settings.dpi = parseInt(e.target.value, 10);
+        markCustomPreset();
+        if (state.numPages && !state.isExporting) {
+          setStatus(t('statusReady')(state.numPages, t('pluralPages')(state.numPages), state.settings.dpi));
+        }
+      });
+
+      /* Reroll & Reset */
+      $('reroll-btn').addEventListener('click', () => {
+        state.settings.seed = Math.floor(Math.random() * 1e6) + 1;
+        schedulePreviewRender();
+      });
+
+      $('reset-btn').addEventListener('click', () => {
+        state.activePreset = 'office-color';
+        state.settings = Object.assign({}, PRESETS['office-color'], { seed: state.settings.seed });
+        syncControlsFromState();
+        schedulePreviewRender();
+      });
+
+      /* ---------- Core Realistic Scan Pipeline ---------- */
+      function applyScanEffect(srcCanvas, pageIndex, settings, dpiScale) {
+        const w = srcCanvas.width;
+        const h = srcCanvas.height;
+        const out = document.createElement('canvas');
+        out.width = w;
+        out.height = h;
+        const ctx = out.getContext('2d', { willReadFrequently: true });
+
+        const rng = mulberry32(settings.seed + pageIndex * 9973);
+        const tint = PAPER_TINTS[settings.paperTint] || PAPER_TINTS.white;
+        const paperCss = `rgb(${tint[0]}, ${tint[1]}, ${tint[2]})`;
+
+        /* 1. Scanner bed background */
+        ctx.fillStyle = settings.paperEdge ? '#cfd2d8' : paperCss;
+        ctx.fillRect(0, 0, w, h);
+
+        /* 2. Page geometry (subtle ADF/flatbed skew & shift) */
+        let angleDeg = 0;
+        if (settings.skew > 0) {
+          const sign = rng() < 0.5 ? -1 : 1;
+          angleDeg = sign * settings.skew * (0.35 + 0.65 * rng());
+        }
+        const angleRad = (angleDeg * Math.PI) / 180;
+        const shiftX = (rng() * 2 - 1) * w * (settings.skew > 0 ? 0.004 : 0.001);
+        const shiftY = (rng() * 2 - 1) * h * (settings.skew > 0 ? 0.004 : 0.001);
+        const shrink = settings.paperEdge ? 0.990 : 1.0;
+
+        /* Render page onto offscreen tinted paper so multiply blends ink naturally */
+        const pageLayer = document.createElement('canvas');
+        pageLayer.width = w;
+        pageLayer.height = h;
+        const pCtx = pageLayer.getContext('2d');
+        pCtx.fillStyle = paperCss;
+        pCtx.fillRect(0, 0, w, h);
+
+        if (settings.blur > 0) {
+          const scaledBlur = settings.blur * dpiScale;
+          pCtx.filter = `blur(${scaledBlur.toFixed(2)}px)`;
+        }
+        pCtx.globalCompositeOperation = 'multiply';
+        pCtx.drawImage(srcCanvas, 0, 0, w, h);
+        pCtx.filter = 'none';
+        pCtx.globalCompositeOperation = 'source-over';
+
+        ctx.save();
+        ctx.translate(w / 2 + shiftX, h / 2 + shiftY);
+        ctx.rotate(angleRad);
+        ctx.scale(shrink, shrink);
+
+        if (settings.paperEdge) {
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.28)';
+          ctx.shadowBlur = Math.max(2, 5 * dpiScale);
+          ctx.shadowOffsetX = 1 * dpiScale;
+          ctx.shadowOffsetY = 1.5 * dpiScale;
+          ctx.fillStyle = paperCss;
+          ctx.fillRect(-w / 2, -h / 2, w, h);
+          ctx.shadowColor = 'transparent';
+        }
+
+        ctx.drawImage(pageLayer, -w / 2, -h / 2, w, h);
+        ctx.restore();
+
+        /* 3. Uneven scanner lamp & subtle spine/edge vignette */
+        if (settings.lighting > 0) {
+          const strength = settings.lighting / 100;
+          const side = rng();
+          let x0 = 0, y0 = 0, x1 = w, y1 = 0;
+          if (side < 0.45) {
+            x0 = 0; y0 = 0; x1 = w * 0.35; y1 = 0;
+          } else if (side < 0.75) {
+            x0 = w; y0 = 0; x1 = w * 0.65; y1 = 0;
+          } else {
+            x0 = 0; y0 = 0; x1 = 0; y1 = h * 0.3;
+          }
+          const lg = ctx.createLinearGradient(x0, y0, x1, y1);
+          lg.addColorStop(0, `rgba(20, 24, 32, ${(0.11 * strength).toFixed(3)})`);
+          lg.addColorStop(0.35, `rgba(20, 24, 32, ${(0.025 * strength).toFixed(3)})`);
+          lg.addColorStop(1, 'rgba(20, 24, 32, 0)');
+          ctx.fillStyle = lg;
+          ctx.fillRect(0, 0, w, h);
+
+          const cx = w * (0.45 + rng() * 0.1);
+          const cy = h * (0.45 + rng() * 0.1);
+          const maxR = Math.hypot(w, h) * 0.68;
+          const rg = ctx.createRadialGradient(cx, cy, maxR * 0.35, cx, cy, maxR);
+          rg.addColorStop(0, 'rgba(0, 0, 0, 0)');
+          rg.addColorStop(0.72, `rgba(15, 18, 25, ${(0.03 * strength).toFixed(3)})`);
+          rg.addColorStop(1, `rgba(15, 18, 25, ${(0.13 * strength).toFixed(3)})`);
+          ctx.fillStyle = rg;
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        /* 4. Scanner ADF/CIS faint vertical streaks */
+        if (settings.streaks) {
+          const streakCount = 2 + Math.floor(rng() * 4);
+          for (let i = 0; i < streakCount; i++) {
+            const sx = Math.floor((0.06 + rng() * 0.88) * w);
+            const sw = Math.max(1, (0.7 + rng() * 1.1) * dpiScale);
+            const alpha = 0.025 + rng() * 0.055;
+            ctx.fillStyle = `rgba(60, 65, 75, ${alpha.toFixed(3)})`;
+            ctx.fillRect(sx, 0, sw, h);
+          }
+        }
+
+        /* 5. Scanner glass dust specks & tiny lint */
+        if (settings.dust) {
+          const dustCount = 16 + Math.floor(rng() * 26);
+          for (let i = 0; i < dustCount; i++) {
+            const dx = rng() * w;
+            const dy = rng() * h;
+            const r = (0.45 + rng() * 1.15) * dpiScale;
+            const alpha = 0.12 + rng() * 0.32;
+            const shade = Math.floor(45 + rng() * 95);
+            ctx.fillStyle = `rgba(${shade}, ${shade}, ${shade}, ${alpha.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(dx, dy, r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          const fibers = 1 + Math.floor(rng() * 2);
+          ctx.strokeStyle = 'rgba(70, 75, 85, 0.22)';
+          ctx.lineWidth = Math.max(0.7, 0.8 * dpiScale);
+          for (let i = 0; i < fibers; i++) {
+            const fx = rng() * w;
+            const fy = rng() * h;
+            const len = (4 + rng() * 8) * dpiScale;
+            const ang = rng() * Math.PI * 2;
+            ctx.beginPath();
+            ctx.moveTo(fx, fy);
+            ctx.quadraticCurveTo(
+              fx + Math.cos(ang + 0.5) * len * 0.5,
+              fy + Math.sin(ang + 0.5) * len * 0.5,
+              fx + Math.cos(ang) * len,
+              fy + Math.sin(ang) * len
+            );
+            ctx.stroke();
+          }
+        }
+
+        /* 6. Pixel pass: color mode, contrast, brightness, toner lift, sensor noise */
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const data = imgData.data;
+        const mode = settings.colorMode;
+        const contrast = settings.contrast / 100;
+        const brightness = settings.brightness / 100;
+        const noiseAmp = (settings.noise / 100) * 30;
+        const lift = settings.tonerLift ? 15 : 0;
+        const whiteCap = settings.tonerLift ? 250 : 255;
+        const tintScaleR = tint[0] / 250;
+        const tintScaleG = tint[1] / 250;
+        const tintScaleB = tint[2] / 250;
+
+        let xorshift = (settings.seed ^ ((pageIndex + 1) * 2654435761)) >>> 0;
+        if (xorshift === 0) xorshift = 123456789;
+
+        for (let i = 0, len = data.length; i < len; i += 4) {
+          let r = data[i];
+          let g = data[i + 1];
+          let b = data[i + 2];
+
+          if (mode === 'grayscale' || mode === 'bw') {
+            let lum = 0.299 * r + 0.587 * g + 0.114 * b;
+            lum = (lum - 128) * contrast + 128;
+            lum *= brightness;
+
+            if (mode === 'bw') {
+              const norm = Math.max(0, Math.min(1, lum / 255));
+              const curved = norm < 0.5
+                ? 0.5 * Math.pow(norm * 2, 2.3)
+                : 1 - 0.5 * Math.pow((1 - norm) * 2, 2.3);
+              lum = curved * 255;
+            }
+
+            if (noiseAmp > 0) {
+              xorshift ^= xorshift << 13;
+              xorshift ^= xorshift >>> 17;
+              xorshift ^= xorshift << 5;
+              const n = ((xorshift & 0xffff) / 32768 - 1) * noiseAmp;
+              lum += n;
+            }
+
+            if (lift > 0) {
+              lum = lift + (lum / 255) * (whiteCap - lift);
+            }
+
+            r = lum * tintScaleR;
+            g = lum * tintScaleG;
+            b = lum * tintScaleB;
+          } else {
+            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+            r = lum + (r - lum) * 0.90;
+            g = lum + (g - lum) * 0.90;
+            b = lum + (b - lum) * 0.90;
+
+            r = ((r - 128) * contrast + 128) * brightness;
+            g = ((g - 128) * contrast + 128) * brightness;
+            b = ((b - 128) * contrast + 128) * brightness;
+
+            if (noiseAmp > 0) {
+              xorshift ^= xorshift << 13;
+              xorshift ^= xorshift >>> 17;
+              xorshift ^= xorshift << 5;
+              const lumaN = ((xorshift & 0xffff) / 32768 - 1) * noiseAmp;
+              const chromaN = (((xorshift >>> 16) & 0xff) / 128 - 1) * (noiseAmp * 0.22);
+              r += lumaN + chromaN;
+              g += lumaN;
+              b += lumaN - chromaN;
+            }
+
+            if (lift > 0) {
+              const scale = (whiteCap - lift) / 255;
+              r = lift + r * scale;
+              g = lift + g * scale;
+              b = lift + b * scale;
+            }
+          }
+
+          data[i] = r;
+          data[i + 1] = g;
+          data[i + 2] = b;
+        }
+
+        ctx.putImageData(imgData, 0, 0);
+        return out;
+      }
+
+      /* ---------- Render Source Page (PDF or Image) ---------- */
+      async function renderSourcePage(pageNum, targetDpi) {
+        if (state.sourceType === 'pdf' && state.pdfDoc) {
+          const page = await state.pdfDoc.getPage(pageNum);
+          const baseViewport = page.getViewport({ scale: 1 });
+          const scale = targetDpi / 72;
+          const viewport = page.getViewport({ scale });
+
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(viewport.width));
+          canvas.height = Math.max(1, Math.round(viewport.height));
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          await page.render({ canvasContext: ctx, viewport }).promise;
+          return {
+            canvas,
+            widthPt: baseViewport.width,
+            heightPt: baseViewport.height
+          };
+        }
+
+        const item = state.imageSources[pageNum - 1];
+        if (!item) throw new Error('Page not found');
+
+        const targetW = Math.max(1, Math.round((item.widthPt / 72) * targetDpi));
+        const targetH = Math.max(1, Math.round((item.heightPt / 72) * targetDpi));
+        const canvas = document.createElement('canvas');
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, targetW, targetH);
+        ctx.drawImage(item.canvas, 0, 0, targetW, targetH);
+
+        return {
+          canvas,
+          widthPt: item.widthPt,
+          heightPt: item.heightPt
+        };
+      }
+
+      /* ---------- Watermark / Stamp Overlays ---------- */
+      let overlayIdSeq = 1;
+
+      function getSelectedOverlay() {
+        return state.overlays.find((o) => o.id === state.selectedOverlayId) || null;
+      }
+
+      function overlayAppliesToPage(ov, pageNum, totalPages) {
+        if (ov.scope === 'all') return true;
+        if (ov.scope === 'last') return pageNum === totalPages;
+        return ov.page === pageNum;
+      }
+
+      function composeOverlaysOnCanvas(baseCanvas, pageNum, totalPages, excludeId) {
+        const active = state.overlays.filter(
+          (ov) => ov.id !== excludeId && overlayAppliesToPage(ov, pageNum, totalPages)
+        );
+        if (!active.length) return baseCanvas;
+
+        const w = baseCanvas.width;
+        const h = baseCanvas.height;
+        const out = document.createElement('canvas');
+        out.width = w;
+        out.height = h;
+        const ctx = out.getContext('2d');
+        ctx.drawImage(baseCanvas, 0, 0);
+
+        for (const ov of active) {
+          const drawW = ov.widthRatio * w;
+          const drawH = drawW * ov.aspect;
+          const cx = ov.x * w;
+          const cy = ov.y * h;
+
+          ctx.save();
+          ctx.globalAlpha = ov.opacity;
+          ctx.globalCompositeOperation = ov.blend === 'multiply' ? 'multiply' : 'source-over';
+          ctx.translate(cx, cy);
+          ctx.rotate((ov.rotation * Math.PI) / 180);
+          ctx.drawImage(ov.img, -drawW / 2, -drawH / 2, drawW, drawH);
+          ctx.restore();
+        }
+        return out;
+      }
+
+      function getScopeBadgeText(ov) {
+        if (ov.scope === 'all') return t('ovScopeAllShort');
+        if (ov.scope === 'last') return t('ovScopeLastShort');
+        return t('ovScopePageShort')(ov.page);
+      }
+
+      function renderOverlayControls() {
+        overlayList.innerHTML = '';
+        overlayList.hidden = state.overlays.length === 0;
+
+        for (const ov of state.overlays) {
+          const item = document.createElement('div');
+          item.className = 'overlay-item' + (ov.id === state.selectedOverlayId ? ' is-selected' : '');
+          item.dataset.id = ov.id;
+
+          const img = document.createElement('img');
+          img.className = 'overlay-thumb';
+          img.src = ov.dataUrl;
+          img.alt = '';
+
+          const info = document.createElement('div');
+          info.className = 'overlay-item-info';
+
+          const nameEl = document.createElement('span');
+          nameEl.className = 'overlay-item-name';
+          nameEl.textContent = ov.name;
+
+          const metaEl = document.createElement('span');
+          metaEl.className = 'overlay-item-meta';
+          metaEl.textContent = `${getScopeBadgeText(ov)} • ${Math.round(ov.opacity * 100)}%`;
+
+          info.append(nameEl, metaEl);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'overlay-del-btn';
+          delBtn.setAttribute('aria-label', `${t('ovDeleteAria')}: ${ov.name}`);
+          delBtn.textContent = '×';
+          delBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            removeOverlay(ov.id);
+          });
+
+          item.addEventListener('click', () => {
+            state.selectedOverlayId = ov.id;
+            if (ov.scope === 'current' && ov.page !== state.currentPage && ov.page >= 1 && ov.page <= state.numPages) {
+              state.currentPage = ov.page;
+              state.cachedOrigPage = -1;
+              updatePageControls();
+              renderCurrentPagePreview();
+            } else {
+              renderOverlayControls();
+              renderOverlayLayer();
+            }
+          });
+
+          item.append(img, info, delBtn);
+          overlayList.appendChild(item);
+        }
+
+        const sel = getSelectedOverlay();
+        overlayEditor.hidden = !sel;
+        if (sel) {
+          const sizePct = Math.round(sel.widthRatio * 100);
+          $('ov-size').value = String(sizePct);
+          $('val-ov-size').textContent = `${sizePct}%`;
+
+          const opPct = Math.round(sel.opacity * 100);
+          $('ov-opacity').value = String(opPct);
+          $('val-ov-opacity').textContent = `${opPct}%`;
+
+          $('ov-rotation').value = String(Math.round(sel.rotation));
+          $('val-ov-rotation').textContent = `${Math.round(sel.rotation)}°`;
+
+          const blendEl = document.querySelector(`input[name="ovBlend"][value="${sel.blend}"]`);
+          if (blendEl) blendEl.checked = true;
+
+          $('ov-scope').value = sel.scope;
+        }
+      }
+
+      function positionOverlayBoxEl(box, ov) {
+        const canvasAspect = scanCanvas.width && scanCanvas.height ? scanCanvas.width / scanCanvas.height : 595.28 / 841.89;
+        const wPct = ov.widthRatio * 100;
+        const hPct = ov.widthRatio * ov.aspect * canvasAspect * 100;
+        box.style.left = `${(ov.x * 100).toFixed(3)}%`;
+        box.style.top = `${(ov.y * 100).toFixed(3)}%`;
+        box.style.width = `${wPct.toFixed(3)}%`;
+        box.style.height = `${hPct.toFixed(3)}%`;
+        box.style.transform = `translate(-50%, -50%) rotate(${ov.rotation}deg)`;
+        box.style.setProperty('--ov-opacity', String(ov.opacity));
+        box.classList.toggle('is-multiply', ov.blend === 'multiply');
+      }
+
+      function renderOverlayLayer() {
+        overlayLayer.innerHTML = '';
+        const visible = state.numPages > 0 && state.viewMode === 'scan';
+        overlayLayer.hidden = !visible;
+        if (!visible) return;
+
+        for (const ov of state.overlays) {
+          if (!overlayAppliesToPage(ov, state.currentPage, state.numPages)) continue;
+
+          const box = document.createElement('div');
+          box.className = 'overlay-box'
+            + (ov.id === state.selectedOverlayId ? ' is-selected' : '')
+            + (ov.id === state.interactingOverlayId ? ' is-interacting' : '');
+          box.dataset.id = ov.id;
+          positionOverlayBoxEl(box, ov);
+
+          const img = document.createElement('img');
+          img.className = 'overlay-box-img';
+          img.src = ov.dataUrl;
+          img.alt = '';
+          img.draggable = false;
+
+          const resizeHandle = document.createElement('div');
+          resizeHandle.className = 'overlay-resize-handle';
+          resizeHandle.dataset.action = 'resize';
+
+          const removeBtn = document.createElement('button');
+          removeBtn.type = 'button';
+          removeBtn.className = 'overlay-box-remove';
+          removeBtn.setAttribute('aria-label', `${t('ovDeleteAria')}: ${ov.name}`);
+          removeBtn.textContent = '×';
+          removeBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+          removeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            removeOverlay(ov.id);
+          });
+
+          box.append(img, resizeHandle, removeBtn);
+          overlayLayer.appendChild(box);
+        }
+      }
+
+      function removeOverlay(id) {
+        const idx = state.overlays.findIndex((o) => o.id === id);
+        if (idx === -1) return;
+        const [removed] = state.overlays.splice(idx, 1);
+        try { URL.revokeObjectURL(removed.dataUrl); } catch {}
+        if (state.selectedOverlayId === id) {
+          state.selectedOverlayId = state.overlays.length ? state.overlays[state.overlays.length - 1].id : null;
+        }
+        renderOverlayControls();
+        renderCurrentPagePreview();
+      }
+
+      async function addOverlayFiles(fileList) {
+        const files = Array.from(fileList || []).filter(
+          (f) => /^image\/(png|jpeg|webp|svg\+xml)$/i.test(f.type) || /\.(png|jpe?g|webp|svg)$/i.test(f.name)
+        );
+        if (!files.length) return;
+
+        for (const f of files) {
+          const url = URL.createObjectURL(f);
+          try {
+            const img = await new Promise((resolve, reject) => {
+              const im = new Image();
+              im.onload = () => resolve(im);
+              im.onerror = () => reject(new Error(f.name));
+              im.src = url;
+            });
+            const nw = img.naturalWidth || 300;
+            const nh = img.naturalHeight || 300;
+            const offset = (state.overlays.length % 5) * 0.035;
+            const ov = {
+              id: `ov_${overlayIdSeq++}`,
+              name: f.name,
+              img,
+              dataUrl: url,
+              aspect: nh / nw,
+              x: Math.min(0.8, 0.5 + offset),
+              y: Math.min(0.8, 0.5 + offset),
+              widthRatio: 0.35,
+              opacity: 0.8,
+              rotation: 0,
+              blend: 'normal',
+              scope: 'current',
+              page: state.currentPage || 1
+            };
+            state.overlays.push(ov);
+            state.selectedOverlayId = ov.id;
+          } catch (err) {
+            URL.revokeObjectURL(url);
+            console.error(err);
+            setStatus(t('ovErrorStatus')(err.message || f.name), 'error');
+          }
+        }
+
+        renderOverlayControls();
+        if (state.numPages) {
+          state.viewMode = 'scan';
+          renderCurrentPagePreview();
+        }
+      }
+
+      $('add-overlay-btn').addEventListener('click', () => overlayInput.click());
+      overlayInput.addEventListener('change', () => {
+        if (overlayInput.files && overlayInput.files.length) {
+          addOverlayFiles(overlayInput.files);
+          overlayInput.value = '';
+        }
+      });
+
+      /* Sidebar Overlay Controls */
+      $('ov-size').addEventListener('input', (e) => {
+        const sel = getSelectedOverlay();
+        if (!sel) return;
+        const pct = parseInt(e.target.value, 10);
+        sel.widthRatio = pct / 100;
+        $('val-ov-size').textContent = `${pct}%`;
+        const box = overlayLayer.querySelector(`.overlay-box[data-id="${sel.id}"]`);
+        if (box) positionOverlayBoxEl(box, sel);
+        schedulePreviewRender();
+      });
+
+      $('ov-opacity').addEventListener('input', (e) => {
+        const sel = getSelectedOverlay();
+        if (!sel) return;
+        const pct = parseInt(e.target.value, 10);
+        sel.opacity = pct / 100;
+        $('val-ov-opacity').textContent = `${pct}%`;
+        const box = overlayLayer.querySelector(`.overlay-box[data-id="${sel.id}"]`);
+        if (box) positionOverlayBoxEl(box, sel);
+        renderOverlayControls();
+        schedulePreviewRender();
+      });
+
+      $('ov-rotation').addEventListener('input', (e) => {
+        const sel = getSelectedOverlay();
+        if (!sel) return;
+        const deg = parseInt(e.target.value, 10);
+        sel.rotation = deg;
+        $('val-ov-rotation').textContent = `${deg}°`;
+        const box = overlayLayer.querySelector(`.overlay-box[data-id="${sel.id}"]`);
+        if (box) positionOverlayBoxEl(box, sel);
+        schedulePreviewRender();
+      });
+
+      document.querySelectorAll('input[name="ovBlend"]').forEach((el) => {
+        el.addEventListener('change', () => {
+          const sel = getSelectedOverlay();
+          if (!sel) return;
+          sel.blend = el.value;
+          schedulePreviewRender();
+        });
+      });
+
+      $('ov-scope').addEventListener('change', (e) => {
+        const sel = getSelectedOverlay();
+        if (!sel) return;
+        sel.scope = e.target.value;
+        if (sel.scope === 'current') sel.page = state.currentPage || 1;
+        renderOverlayControls();
+        renderCurrentPagePreview();
+      });
+
+      /* Interactive Drag & Corner Resize on Document */
+      let overlayDrag = null;
+
+      overlayLayer.addEventListener('pointerdown', (e) => {
+        const box = e.target.closest('.overlay-box');
+        if (!box) {
+          if (state.selectedOverlayId !== null) {
+            state.selectedOverlayId = null;
+            renderOverlayControls();
+            renderOverlayLayer();
+          }
+          return;
+        }
+
+        const ov = state.overlays.find((o) => o.id === box.dataset.id);
+        if (!ov) return;
+
+        e.preventDefault();
+        state.selectedOverlayId = ov.id;
+        state.interactingOverlayId = ov.id;
+        renderOverlayControls();
+
+        const rect = overlayLayer.getBoundingClientRect();
+        const isResize = Boolean(e.target.closest('[data-action="resize"]'));
+        const centerPxX = rect.left + ov.x * rect.width;
+        const centerPxY = rect.top + ov.y * rect.height;
+        const startDist = Math.max(12, Math.hypot(e.clientX - centerPxX, e.clientY - centerPxY));
+
+        overlayDrag = {
+          ov,
+          box,
+          mode: isResize ? 'resize' : 'move',
+          rect,
+          startClientX: e.clientX,
+          startClientY: e.clientY,
+          startX: ov.x,
+          startY: ov.y,
+          startWidthRatio: ov.widthRatio,
+          centerPxX,
+          centerPxY,
+          startDist,
+          moved: false
+        };
+
+        overlayLayer.querySelectorAll('.overlay-box').forEach((b) => {
+          b.classList.toggle('is-selected', b.dataset.id === ov.id);
+        });
+        box.classList.add('is-interacting');
+        box.setPointerCapture(e.pointerId);
+
+        /* Re-render base scan once without this overlay so live drag has zero ghosting */
+        renderCurrentPagePreview({ excludeOverlayId: ov.id, keepLayer: true });
+      });
+
+      overlayLayer.addEventListener('pointermove', (e) => {
+        if (!overlayDrag) return;
+        const d = overlayDrag;
+        d.moved = true;
+
+        if (d.mode === 'move') {
+          const dx = (e.clientX - d.startClientX) / d.rect.width;
+          const dy = (e.clientY - d.startClientY) / d.rect.height;
+          d.ov.x = Math.max(0.02, Math.min(0.98, d.startX + dx));
+          d.ov.y = Math.max(0.02, Math.min(0.98, d.startY + dy));
+        } else {
+          const curDist = Math.max(10, Math.hypot(e.clientX - d.centerPxX, e.clientY - d.centerPxY));
+          const ratio = d.startWidthRatio * (curDist / d.startDist);
+          d.ov.widthRatio = Math.max(0.05, Math.min(1.0, ratio));
+          const pct = Math.round(d.ov.widthRatio * 100);
+          $('ov-size').value = String(pct);
+          $('val-ov-size').textContent = `${pct}%`;
+        }
+
+        positionOverlayBoxEl(d.box, d.ov);
+      });
+
+      function finishOverlayDrag() {
+        if (!overlayDrag) return;
+        const d = overlayDrag;
+        overlayDrag = null;
+        state.interactingOverlayId = null;
+        d.box.classList.remove('is-interacting');
+        renderCurrentPagePreview();
+      }
+
+      overlayLayer.addEventListener('pointerup', finishOverlayDrag);
+      overlayLayer.addEventListener('pointercancel', finishOverlayDrag);
+
+      document.addEventListener('keydown', (e) => {
+        if ((e.key === 'Delete' || e.key === 'Backspace') && state.selectedOverlayId) {
+          const tag = document.activeElement ? document.activeElement.tagName : '';
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+          e.preventDefault();
+          removeOverlay(state.selectedOverlayId);
+        }
+      });
+
+      /* ---------- Live Preview ---------- */
+      let previewRenderToken = 0;
+
+      async function renderCurrentPagePreview(opts) {
+        if (!state.numPages) return;
+        const token = ++previewRenderToken;
+        const excludeOverlayId = opts && opts.excludeOverlayId ? opts.excludeOverlayId : null;
+        const keepLayer = Boolean(opts && opts.keepLayer);
+
+        try {
+          const previewDpi = 120;
+          if (state.cachedOrigPage !== state.currentPage || !state.cachedOrigCanvas) {
+            setStatus(t('statusRendering')(state.currentPage, state.numPages));
+            const src = await renderSourcePage(state.currentPage, previewDpi);
+            if (token !== previewRenderToken) return;
+            state.cachedOrigPage = state.currentPage;
+            state.cachedOrigCanvas = src.canvas;
+          }
+
+          const orig = state.cachedOrigCanvas;
+          const withOverlays = composeOverlaysOnCanvas(orig, state.currentPage, state.numPages, excludeOverlayId);
+          const scanned = applyScanEffect(withOverlays, state.currentPage - 1, state.settings, previewDpi / 150);
+          if (token !== previewRenderToken) return;
+
+          scanCanvas.width = scanned.width;
+          scanCanvas.height = scanned.height;
+          scanCanvas.getContext('2d').drawImage(scanned, 0, 0);
+
+          origCanvas.width = orig.width;
+          origCanvas.height = orig.height;
+          origCanvas.getContext('2d').drawImage(orig, 0, 0);
+
+          applyViewMode();
+          if (!keepLayer) {
+            renderOverlayLayer();
+          }
+          if (!state.isExporting) {
+            setStatus(t('statusReady')(state.numPages, t('pluralPages')(state.numPages), state.settings.dpi));
+          }
+        } catch (err) {
+          console.error(err);
+          setStatus(t('statusRenderError')(err.message || err), 'error');
+        }
+      }
+
+      /* ---------- View Mode & Compare Curtain ---------- */
+      function applyViewMode() {
+        const mode = state.viewMode;
+        document.querySelectorAll('.view-tab').forEach((btn) => {
+          btn.setAttribute('aria-pressed', btn.dataset.view === mode ? 'true' : 'false');
+        });
+
+        if (mode === 'scan') {
+          compareWrap.hidden = true;
+          compareDivider.hidden = true;
+          tagOrig.hidden = true;
+          tagScan.hidden = true;
+          overlayLayer.hidden = state.numPages === 0;
+        } else if (mode === 'original') {
+          compareWrap.hidden = false;
+          compareWrap.style.clipPath = 'inset(0 0 0 0)';
+          compareDivider.hidden = true;
+          tagOrig.hidden = true;
+          tagScan.hidden = true;
+          overlayLayer.hidden = true;
+        } else {
+          compareWrap.hidden = false;
+          compareDivider.hidden = false;
+          tagOrig.hidden = false;
+          tagScan.hidden = false;
+          overlayLayer.hidden = true;
+          updateComparePosition(state.comparePos);
+        }
+      }
+
+      function updateComparePosition(pct) {
+        const clamped = Math.max(2, Math.min(98, pct));
+        state.comparePos = clamped;
+        compareWrap.style.clipPath = `inset(0 ${(100 - clamped).toFixed(2)}% 0 0)`;
+        compareDivider.style.left = `${clamped.toFixed(2)}%`;
+        compareDivider.setAttribute('aria-valuenow', String(Math.round(clamped)));
+      }
+
+      $('view-tabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.view-tab');
+        if (!btn) return;
+        state.viewMode = btn.dataset.view;
+        applyViewMode();
+      });
+
+      /* Drag & Keyboard for compare slider */
+      let draggingCompare = false;
+
+      function setCompareFromClientX(clientX) {
+        const rect = previewFrame.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        const pct = ((clientX - rect.left) / rect.width) * 100;
+        updateComparePosition(pct);
+      }
+
+      compareDivider.addEventListener('pointerdown', (e) => {
+        draggingCompare = true;
+        compareDivider.setPointerCapture(e.pointerId);
+        setCompareFromClientX(e.clientX);
+      });
+
+      compareDivider.addEventListener('pointermove', (e) => {
+        if (!draggingCompare) return;
+        setCompareFromClientX(e.clientX);
+      });
+
+      compareDivider.addEventListener('pointerup', () => {
+        draggingCompare = false;
+      });
+
+      compareDivider.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          updateComparePosition(state.comparePos - 4);
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          updateComparePosition(state.comparePos + 4);
+        }
+      });
+
+      /* Zoom Toggle */
+      zoomToggle.addEventListener('click', () => {
+        state.zoomActual = !state.zoomActual;
+        previewFrame.classList.toggle('zoom-actual', state.zoomActual);
+        zoomToggle.setAttribute('aria-pressed', state.zoomActual ? 'true' : 'false');
+        zoomToggle.textContent = state.zoomActual ? t('zoomFit') : t('zoomActual');
+      });
+
+      /* Page Navigation */
+      function updatePageControls() {
+        pageIndicator.textContent = `${state.currentPage} / ${state.numPages}`;
+        prevPageBtn.disabled = state.currentPage <= 1;
+        nextPageBtn.disabled = state.currentPage >= state.numPages;
+        $('page-nav').hidden = state.numPages <= 1;
+      }
+
+      prevPageBtn.addEventListener('click', () => {
+        if (state.currentPage > 1) {
+          state.currentPage--;
+          state.cachedOrigPage = -1;
+          updatePageControls();
+          renderCurrentPagePreview();
+        }
+      });
+
+      nextPageBtn.addEventListener('click', () => {
+        if (state.currentPage < state.numPages) {
+          state.currentPage++;
+          state.cachedOrigPage = -1;
+          updatePageControls();
+          renderCurrentPagePreview();
+        }
+      });
+
+      /* ---------- Load Files (PDF or Images) ---------- */
+      async function loadFiles(fileList) {
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
+
+        const pdfFile = files.find((f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
+        if (pdfFile) {
+          await loadPdfFile(pdfFile);
+          return;
+        }
+
+        const imgFiles = files.filter((f) => /^image\/(png|jpeg|webp)$/i.test(f.type) || /\.(png|jpe?g|webp)$/i.test(f.name));
+        if (imgFiles.length) {
+          await loadImageFiles(imgFiles);
+          return;
+        }
+
+        setStatus(t('statusUnsupported'), 'error');
+      }
+
+      async function loadPdfFile(file) {
+        try {
+          setStatus(t('statusOpening')(file.name));
+          const buf = await file.arrayBuffer();
+          const loadingTask = window.pdfjsLib.getDocument({ data: new Uint8Array(buf) });
+          const pdfDoc = await loadingTask.promise;
+
+          if (state.pdfDoc) {
+            try { state.pdfDoc.destroy(); } catch {}
+          }
+
+          state.sourceType = 'pdf';
+          state.pdfDoc = pdfDoc;
+          state.imageSources = [];
+          state.fileName = file.name;
+          state.numPages = pdfDoc.numPages;
+          state.currentPage = 1;
+          state.cachedOrigPage = -1;
+          state.cachedOrigCanvas = null;
+
+          showLoadedUI();
+          await renderCurrentPagePreview();
+        } catch (err) {
+          console.error(err);
+          setStatus(t('statusPdfError')(err.message), 'error');
+        }
+      }
+
+      async function loadImageFiles(files) {
+        try {
+          setStatus(t('statusLoadingImages'));
+          const loaded = [];
+          for (const f of files) {
+            const url = URL.createObjectURL(f);
+            try {
+              const img = await new Promise((resolve, reject) => {
+                const im = new Image();
+                im.onload = () => resolve(im);
+                im.onerror = () => reject(new Error(f.name));
+                im.src = url;
+              });
+              const c = document.createElement('canvas');
+              c.width = img.naturalWidth;
+              c.height = img.naturalHeight;
+              const ctx = c.getContext('2d');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, c.width, c.height);
+              ctx.drawImage(img, 0, 0);
+
+              const isLandscape = c.width > c.height;
+              const widthPt = isLandscape ? 841.89 : 595.28;
+              const heightPt = widthPt * (c.height / c.width);
+              loaded.push({ canvas: c, widthPt, heightPt });
+            } finally {
+              URL.revokeObjectURL(url);
+            }
+          }
+
+          if (state.pdfDoc) {
+            try { state.pdfDoc.destroy(); } catch {}
+            state.pdfDoc = null;
+          }
+
+          state.sourceType = 'images';
+          state.imageSources = loaded;
+          state.fileName = files.length === 1 ? files[0].name : `${files[0].name.replace(/\.[^.]+$/, '')}${t('multiImgSuffix')}`;
+          state.numPages = loaded.length;
+          state.currentPage = 1;
+          state.cachedOrigPage = -1;
+          state.cachedOrigCanvas = null;
+
+          showLoadedUI();
+          await renderCurrentPagePreview();
+        } catch (err) {
+          console.error(err);
+          setStatus(t('statusImgError')(err.message || err), 'error');
+        }
+      }
+
+      /* Built-in offline sample document (localized UA / EN) */
+      function loadSampleDocument() {
+        const doc = t('sampleDoc');
+        const w = 1240;
+        const h = 1754;
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d');
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.fillStyle = '#111827';
+        ctx.font = 'bold 34px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(doc.title, w / 2, 160);
+
+        ctx.font = '20px Georgia, serif';
+        ctx.fillStyle = '#374151';
+        ctx.fillText(doc.subtitle, w / 2, 206);
+
+        ctx.strokeStyle = '#1f2937';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(110, 236);
+        ctx.lineTo(w - 110, 236);
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#111827';
+        ctx.font = '23px Georgia, serif';
+        let y = 310;
+        for (const line of doc.lines) {
+          ctx.fillText(line, 110, y);
+          y += 38;
+        }
+
+        const ty = 550;
+        ctx.strokeStyle = '#374151';
+        ctx.lineWidth = 1.6;
+        ctx.strokeRect(110, ty, w - 220, 260);
+        ctx.fillStyle = '#f3f4f6';
+        ctx.fillRect(111, ty + 1, w - 222, 54);
+        ctx.beginPath();
+        ctx.moveTo(110, ty + 55); ctx.lineTo(w - 110, ty + 55);
+        ctx.moveTo(110, ty + 123); ctx.lineTo(w - 110, ty + 123);
+        ctx.moveTo(110, ty + 191); ctx.lineTo(w - 110, ty + 191);
+        ctx.moveTo(200, ty); ctx.lineTo(200, ty + 260);
+        ctx.moveTo(820, ty); ctx.lineTo(820, ty + 260);
+        ctx.stroke();
+
+        ctx.fillStyle = '#111827';
+        ctx.font = 'bold 21px system-ui, sans-serif';
+        ctx.fillText(doc.colNum, 145, ty + 35);
+        ctx.fillText(doc.colParam, 225, ty + 35);
+        ctx.fillText(doc.colVal, 845, ty + 35);
+
+        ctx.font = '20px system-ui, sans-serif';
+        doc.rows.forEach((row, idx) => {
+          const ry = ty + 97 + idx * 68;
+          ctx.fillText(row[0], 148, ry);
+          ctx.fillText(row[1], 225, ry);
+          ctx.fillText(row[2], 845, ry);
+        });
+
+        /* Blue office stamp */
+        ctx.save();
+        ctx.translate(860, 1180);
+        ctx.rotate(-0.14);
+        ctx.strokeStyle = '#1d4ed8';
+        ctx.fillStyle = '#1d4ed8';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(0, 0, 96, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(0, 0, 82, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 18px system-ui, sans-serif';
+        ctx.fillText(doc.stampTop, 0, -14);
+        ctx.font = '15px system-ui, sans-serif';
+        ctx.fillText(doc.stampMid, 0, 12);
+        ctx.fillText(doc.stampBot, 0, 36);
+        ctx.restore();
+
+        /* Signature line */
+        ctx.fillStyle = '#111827';
+        ctx.font = '22px Georgia, serif';
+        ctx.fillText(doc.signRole, 110, 1180);
+        ctx.fillText('____________________', 360, 1180);
+        ctx.fillText(doc.signName, 640, 1180);
+
+        ctx.strokeStyle = '#1e3a8a';
+        ctx.lineWidth = 3.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(410, 1175);
+        ctx.bezierCurveTo(430, 1110, 470, 1135, 455, 1172);
+        ctx.bezierCurveTo(445, 1190, 505, 1120, 520, 1168);
+        ctx.bezierCurveTo(535, 1190, 565, 1140, 610, 1158);
+        ctx.stroke();
+
+        if (state.pdfDoc) {
+          try { state.pdfDoc.destroy(); } catch {}
+          state.pdfDoc = null;
+        }
+
+        state.sourceType = 'sample';
+        state.imageSources = [{ canvas: c, widthPt: 595.28, heightPt: 841.89 }];
+        state.fileName = t('sampleFileName');
+        state.numPages = 1;
+        state.currentPage = 1;
+        state.cachedOrigPage = -1;
+        state.cachedOrigCanvas = null;
+
+        showLoadedUI();
+        renderCurrentPagePreview();
+      }
+
+      function showLoadedUI() {
+        stageColumn.classList.add('has-doc');
+        dropzone.hidden = true;
+        stageToolbar.hidden = false;
+        previewFrame.hidden = false;
+        fileNameEl.textContent = state.fileName;
+        pageCountBadge.textContent = t('pageShort')(state.numPages);
+        exportPdfBtn.disabled = false;
+        exportJpgBtn.disabled = false;
+        for (const ov of state.overlays) {
+          if (ov.page > state.numPages) ov.page = 1;
+        }
+        renderOverlayControls();
+        updatePageControls();
+      }
+
+      /* ---------- File Triggers & Drag-and-Drop ---------- */
+      $('header-open-btn').addEventListener('click', () => fileInput.click());
+      $('dropzone-open-btn').addEventListener('click', () => fileInput.click());
+      $('sample-btn').addEventListener('click', loadSampleDocument);
+
+      fileInput.addEventListener('change', () => {
+        if (fileInput.files && fileInput.files.length) {
+          loadFiles(fileInput.files);
+          fileInput.value = '';
+        }
+      });
+
+      let dragDepth = 0;
+      ['dragenter', 'dragover'].forEach((evt) => {
+        stageColumn.addEventListener(evt, (e) => {
+          e.preventDefault();
+          if (evt === 'dragenter') dragDepth++;
+          stageColumn.classList.add('is-dragover');
+          dropzone.classList.add('is-dragover');
+        });
+      });
+
+      stageColumn.addEventListener('dragleave', () => {
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) {
+          stageColumn.classList.remove('is-dragover');
+          dropzone.classList.remove('is-dragover');
+        }
+      });
+
+      stageColumn.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dragDepth = 0;
+        stageColumn.classList.remove('is-dragover');
+        dropzone.classList.remove('is-dragover');
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+          loadFiles(e.dataTransfer.files);
+        }
+      });
+
+      /* ---------- Export Helpers ---------- */
+      function canvasToJpegBytes(canvas, quality) {
+        return new Promise((resolve, reject) => {
+          canvas.toBlob((blob) => {
+            if (!blob) {
+              reject(new Error('JPEG encoding failed'));
+              return;
+            }
+            blob.arrayBuffer().then((ab) => resolve(new Uint8Array(ab)), reject);
+          }, 'image/jpeg', quality);
+        });
+      }
+
+      function bytesToBase64(bytes) {
+        let bin = '';
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        return btoa(bin);
+      }
+
+      function base64ToBytes(b64) {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) {
+          bytes[i] = bin.charCodeAt(i);
+        }
+        return bytes;
+      }
+
+      async function saveOutputBytes(bytes, mimeType, filename, filterName, extension) {
+        const tauriInvoke = window.__TAURI__ && window.__TAURI__.core && window.__TAURI__.core.invoke;
+        if (typeof tauriInvoke === 'function') {
+          return await tauriInvoke('save_file_dialog', {
+            filename,
+            filterName,
+            extension,
+            dataBase64: bytesToBase64(bytes)
+          });
+        }
+        const blob = new Blob([bytes], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        return true;
+      }
+
+      function getBaseOutputName() {
+        return (state.fileName || 'document').replace(/\.[^.]+$/, '');
+      }
+
+      function yieldFrame() {
+        return new Promise((r) => setTimeout(r, 12));
+      }
+
+      /* Export single current page as JPG */
+      exportJpgBtn.addEventListener('click', async () => {
+        if (!state.numPages || state.isExporting) return;
+        try {
+          exportJpgBtn.disabled = true;
+          exportPdfBtn.disabled = true;
+          const dpi = state.settings.dpi;
+          setStatus(t('statusJpgGen')(state.currentPage, dpi));
+          await yieldFrame();
+
+          const src = await renderSourcePage(state.currentPage, dpi);
+          const composed = composeOverlaysOnCanvas(src.canvas, state.currentPage, state.numPages, null);
+          const scanned = applyScanEffect(composed, state.currentPage - 1, state.settings, dpi / 150);
+          const jpegBytes = await canvasToJpegBytes(scanned, state.settings.jpeg / 100);
+          const outName = `${getBaseOutputName()}_scan_p${state.currentPage}.jpg`;
+          const saved = await saveOutputBytes(jpegBytes, 'image/jpeg', outName, 'JPEG Image', 'jpg');
+          if (saved) {
+            setStatus(t('statusJpgSaved')(outName, (jpegBytes.byteLength / 1024).toFixed(0)), 'success');
+          } else {
+            setStatus(t('statusCancelled'));
+          }
+        } catch (err) {
+          console.error(err);
+          setStatus(t('statusJpgError')(err.message || err), 'error');
+        } finally {
+          exportJpgBtn.disabled = false;
+          exportPdfBtn.disabled = false;
+        }
+      });
+
+      /* Export full scanned PDF */
+      cancelExportBtn.addEventListener('click', () => {
+        state.cancelExport = true;
+      });
+
+      exportPdfBtn.addEventListener('click', async () => {
+        if (!state.numPages || state.isExporting) return;
+
+        state.isExporting = true;
+        state.cancelExport = false;
+        exportPdfBtn.disabled = true;
+        exportJpgBtn.disabled = true;
+        cancelExportBtn.hidden = false;
+        exportProgress.hidden = false;
+        exportProgress.value = 0;
+        exportProgress.max = state.numPages;
+
+        try {
+          const dpi = state.settings.dpi;
+          const quality = state.settings.jpeg / 100;
+          const pdfOut = await window.PDFLib.PDFDocument.create();
+          pdfOut.setCreator('Flatbed Scanner');
+          pdfOut.setProducer('Scan Utility');
+          pdfOut.setCreationDate(new Date());
+          pdfOut.setModificationDate(new Date());
+
+          for (let p = 1; p <= state.numPages; p++) {
+            if (state.cancelExport) {
+              setStatus(t('statusCancelled'));
+              return;
+            }
+            setStatus(t('statusScanningPage')(p, state.numPages, dpi));
+            await yieldFrame();
+
+            const src = await renderSourcePage(p, dpi);
+            const composed = composeOverlaysOnCanvas(src.canvas, p, state.numPages, null);
+            const scanned = applyScanEffect(composed, p - 1, state.settings, dpi / 150);
+            const jpegBytes = await canvasToJpegBytes(scanned, quality);
+            const jpgImage = await pdfOut.embedJpg(jpegBytes);
+
+            const page = pdfOut.addPage([src.widthPt, src.heightPt]);
+            page.drawImage(jpgImage, {
+              x: 0,
+              y: 0,
+              width: src.widthPt,
+              height: src.heightPt
+            });
+
+            exportProgress.value = p;
+          }
+
+          setStatus(t('statusAssembling'));
+          await yieldFrame();
+          const pdfBytes = await pdfOut.save();
+          const outName = `${getBaseOutputName()}_scan.pdf`;
+          const saved = await saveOutputBytes(pdfBytes, 'application/pdf', outName, 'PDF Document', 'pdf');
+
+          if (saved) {
+            const sizeLabel = pdfBytes.byteLength >= 1024 * 1024
+              ? t('sizeMb')((pdfBytes.byteLength / (1024 * 1024)).toFixed(2))
+              : t('sizeKb')((pdfBytes.byteLength / 1024).toFixed(0));
+            setStatus(t('statusPdfSaved')(outName, sizeLabel), 'success');
+          } else {
+            setStatus(t('statusCancelled'));
+          }
+        } catch (err) {
+          console.error(err);
+          setStatus(t('statusPdfErrorExport')(err.message || err), 'error');
+        } finally {
+          state.isExporting = false;
+          exportPdfBtn.disabled = false;
+          exportJpgBtn.disabled = false;
+          cancelExportBtn.hidden = true;
+          exportProgress.hidden = true;
+        }
+      });
+
+      /* Initial setup */
+      syncControlsFromState();
+      applyLanguage(state.lang);
+
+      /* Tauri desktop bridge: open a PDF/image passed via CLI or "Open with" */
+      if (window.__TAURI__ && window.__TAURI__.core && typeof window.__TAURI__.core.invoke === 'function') {
+        window.__TAURI__.core.invoke('get_initial_file').then((payload) => {
+          if (!payload || !payload.data_base64) return;
+          const bytes = base64ToBytes(payload.data_base64);
+          const file = new File([bytes], payload.name || 'document.pdf', {
+            type: payload.mime || 'application/pdf'
+          });
+          loadFiles([file]);
+        }).catch((err) => console.error(err));
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "scanforge",
+  "version": "1.1.0",
+  "description": "100% offline PDF & image scanner simulator with watermarks/stamps — turn digital documents into realistic scanned PDFs locally (UA / EN).",
+  "author": "Nick919-UA",
+  "license": "MIT",
+  "scripts": {
+    "icon": "node scripts/generate-icon.js",
+    "build:html": "node build.js",
+    "tauri": "tauri",
+    "build:win": "npm run icon && npm run build:html && tauri build"
+  },
+  "dependencies": {
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^3.11.174"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.5.0"
+  }
+}

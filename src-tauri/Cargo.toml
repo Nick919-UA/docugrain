@@ -1,0 +1,28 @@
+[package]
+name = "scanforge"
+version = "1.1.0"
+description = "ScanForge — 100% offline PDF & image scanner simulator (UA / EN)"
+authors = ["Nick919-UA"]
+license = "MIT"
+edition = "2021"
+
+[lib]
+name = "scanforge_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true
