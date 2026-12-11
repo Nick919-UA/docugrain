@@ -1,7 +1,7 @@
 {
   "name": "docugrain",
-  "version": "1.2.0",
-  "description": "100% offline PDF & image scanner simulator with watermarks/stamps — turn digital documents into realistic scanned PDFs locally (UA / EN).",
+  "version": "1.3.0",
+  "description": "DocuGrain — 100% offline PDF scanner simulator, watermark/stamp studio & Ghostscript PDF compressor (UA / EN).",
   "author": "Nick919-UA",
   "license": "MIT",
   "scripts": {

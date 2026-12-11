@@ -250,6 +250,42 @@
       flex-wrap: wrap;
     }
 
+    .app-tabs {
+      display: inline-flex;
+      background: var(--surface-2);
+      padding: 3px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      gap: 3px;
+    }
+
+    .app-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 7px;
+      cursor: pointer;
+      min-height: 32px;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .app-tab:hover {
+      color: var(--text);
+    }
+
+    .app-tab[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgb(0 0 0 / 0.14);
+    }
+
     .lang-switch {
       display: inline-flex;
       background: var(--surface-2);
@@ -1196,6 +1232,307 @@
       flex-wrap: wrap;
     }
 
+    /* ---------- PDF Compressor Workspace (2-column: Drop Left -> Drag Out Right) ---------- */
+    .compress-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+      padding: 16px;
+      min-height: 0;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    @media (max-width: 920px) {
+      .compress-workspace {
+        grid-template-columns: 1fr;
+        height: auto;
+        overflow: visible;
+      }
+    }
+
+    .compress-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .compress-col-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .compress-col-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .compress-col-title h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .compress-presets {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .compress-preset {
+      position: relative;
+    }
+
+    .compress-preset input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .compress-preset label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      height: 100%;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .compress-preset label:hover {
+      background: var(--surface-2);
+    }
+
+    .compress-preset input[type="radio"]:checked + label {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .compress-preset input[type="radio"]:focus-visible + label {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .compress-preset-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .compress-preset-desc {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    .compress-dropzone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
+      padding: 24px 18px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .compress-dropzone:hover,
+    .compress-dropzone.is-dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .compress-dropzone h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .compress-dropzone p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted);
+      max-width: 38ch;
+    }
+
+    .compress-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 2px;
+    }
+
+    .compress-empty {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 28px 18px;
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius-md);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .c-card {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .c-card.is-draggable {
+      cursor: grab;
+      user-select: none;
+      background: var(--surface);
+      box-shadow: 0 1px 3px rgb(0 0 0 / 0.06);
+      transition: border-color 0.14s ease, transform 0.1s ease, box-shadow 0.14s ease;
+    }
+
+    .c-card.is-draggable:hover {
+      border-color: var(--accent);
+      box-shadow: 0 3px 10px rgb(0 0 0 / 0.1);
+    }
+
+    .c-card.is-draggable:active {
+      cursor: grabbing;
+    }
+
+    .drag-grip {
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      width: 22px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .c-card-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .c-card-name {
+      font-size: 13px;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .c-card-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .savings-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: color-mix(in srgb, var(--success) 16%, transparent);
+      color: var(--success);
+    }
+
+    .savings-pill.is-neutral {
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+
+    .savings-pill.is-error {
+      background: color-mix(in srgb, var(--danger) 15%, transparent);
+      color: var(--danger);
+    }
+
+    .c-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .c-card-actions .btn {
+      min-height: 30px;
+      padding: 4px 9px;
+      font-size: 12px;
+    }
+
+    .drag-all-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 34px;
+      padding: 5px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px dashed var(--accent);
+      background: var(--accent-soft);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: grab;
+      user-select: none;
+    }
+
+    .drag-all-pill:active {
+      cursor: grabbing;
+    }
+
+    .compress-banner {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--accent-soft);
+      font-size: 12.5px;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .compress-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+
     [hidden] {
       display: none !important;
     }
@@ -1223,6 +1560,26 @@
         </div>
       </div>
 
+      <nav class="app-tabs" id="app-tabs" aria-label="Режим програми">
+        <button type="button" class="app-tab" data-app-tab="scan" aria-pressed="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 7V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2"/>
+            <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+            <line x1="2" y1="12" x2="22" y2="12"/>
+          </svg>
+          <span data-i18n="tabScan">Симулятор скану</span>
+        </button>
+        <button type="button" class="app-tab" data-app-tab="compress" aria-pressed="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="4 14 10 14 10 20"/>
+            <polyline points="20 10 14 10 14 4"/>
+            <line x1="14" y1="10" x2="21" y2="3"/>
+            <line x1="3" y1="21" x2="10" y2="14"/>
+          </svg>
+          <span data-i18n="tabCompress">Стиснення PDF</span>
+        </button>
+      </nav>
+
       <div class="header-actions">
         <input id="file-input" type="file" accept="application/pdf,.pdf,image/png,image/jpeg,image/webp" multiple class="visually-hidden">
         <button type="button" class="btn" id="header-open-btn">
@@ -1248,7 +1605,7 @@
       </div>
     </header>
 
-    <div class="workspace">
+    <div class="workspace" id="scan-workspace">
       <aside class="controls-panel" id="controls-panel" aria-label="Налаштування сканування">
         <div class="scan-toggle-card">
           <label class="check-item" for="ctrl-scanEnabled">
@@ -1593,6 +1950,96 @@
         </div>
       </main>
     </div>
+
+    <section class="compress-workspace" id="compress-workspace" aria-label="Стиснення PDF" hidden>
+      <div class="compress-col">
+        <div class="compress-col-head">
+          <div class="compress-col-title">
+            <h2 data-i18n="cmpLeftTitle">1. Закиньте PDF-файли</h2>
+            <span class="badge" id="cmp-in-count">0</span>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-subtle" id="cmp-recompress-btn" style="min-height:30px;padding:4px 10px;font-size:12px;" data-i18n="cmpRecompressBtn" hidden>Перестиснути</button>
+            <button type="button" class="btn" id="cmp-clear-btn" style="min-height:30px;padding:4px 10px;font-size:12px;" data-i18n="cmpClearBtn" hidden>Очистити</button>
+          </div>
+        </div>
+
+        <div class="compress-banner" id="cmp-desktop-notice" hidden data-i18n="cmpDesktopOnly">
+          Стиснення через Ghostscript і витягування файлів мишкою працюють у desktop-додатку DocuGrain (.exe). У браузерному HTML доступна вкладка «Симулятор скану».
+        </div>
+
+        <div class="compress-presets" id="cmp-preset-group" role="radiogroup" aria-label="Рівень стиснення">
+          <div class="compress-preset">
+            <input type="radio" name="cmpPreset" id="cmp-gentle" value="gentle">
+            <label for="cmp-gentle">
+              <span class="compress-preset-name" data-i18n="cmpGentle">Дбайливе</span>
+              <span class="compress-preset-desc" data-i18n="cmpGentleDesc">220 DPI • макс. якість</span>
+            </label>
+          </div>
+          <div class="compress-preset">
+            <input type="radio" name="cmpPreset" id="cmp-balanced" value="balanced" checked>
+            <label for="cmp-balanced">
+              <span class="compress-preset-name" data-i18n="cmpBalanced">Баланс</span>
+              <span class="compress-preset-desc" data-i18n="cmpBalancedDesc">150 DPI • оптимально</span>
+            </label>
+          </div>
+          <div class="compress-preset">
+            <input type="radio" name="cmpPreset" id="cmp-strong" value="strong">
+            <label for="cmp-strong">
+              <span class="compress-preset-name" data-i18n="cmpStrong">Сильне</span>
+              <span class="compress-preset-desc" data-i18n="cmpStrongDesc">110 DPI • мінімум МБ</span>
+            </label>
+          </div>
+        </div>
+
+        <input id="cmp-file-input" type="file" accept="application/pdf,.pdf" multiple class="visually-hidden">
+        <div class="compress-dropzone" id="cmp-dropzone" role="button" tabindex="0">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent);" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="12" y1="18" x2="12" y2="12"/>
+            <polyline points="9 15 12 12 15 15"/>
+          </svg>
+          <h3 data-i18n="cmpDropTitle">Перетягніть один або пачку PDF</h3>
+          <p data-i18n="cmpDropDesc">Текст, шрифти й вектори залишаться чіткими та виділятимуться — стискаються лише важкі зображення та структура PDF.</p>
+          <button type="button" class="btn btn-primary" id="cmp-choose-btn" style="margin-top:4px;" data-i18n="cmpChooseBtn">Вибрати PDF</button>
+        </div>
+
+        <div class="compress-list" id="cmp-input-list"></div>
+      </div>
+
+      <div class="compress-col">
+        <div class="compress-col-head">
+          <div class="compress-col-title">
+            <h2 data-i18n="cmpRightTitle">2. Готові файли — витягуйте мишкою</h2>
+            <span class="badge" id="cmp-out-count">0</span>
+          </div>
+          <div class="toolbar-group">
+            <div class="drag-all-pill" id="cmp-drag-all" hidden>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/>
+                <circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/>
+              </svg>
+              <span id="cmp-drag-all-label" data-i18n="cmpDragAll">Витягнути всі</span>
+            </div>
+            <button type="button" class="btn btn-primary" id="cmp-save-all-btn" style="min-height:34px;padding:5px 12px;font-size:12.5px;" hidden data-i18n="cmpSaveAll">Зберегти всі в папку</button>
+          </div>
+        </div>
+
+        <div class="compress-summary" id="cmp-summary" hidden>
+          <span id="cmp-summary-text"></span>
+          <span class="savings-pill" id="cmp-summary-badge"></span>
+        </div>
+
+        <div class="compress-empty" id="cmp-output-empty" data-i18n="cmpOutputEmpty">
+          Стиснені PDF з'являться тут. Їх можна схопити мишкою й перетягнути прямо в Telegram, папку чи браузер — або зберегти кнопкою.
+        </div>
+
+        <div class="compress-list" id="cmp-output-list" hidden></div>
+
+        <div class="status-text" id="cmp-status" role="status" aria-live="polite" style="margin-top:auto;"></div>
+      </div>
+    </section>
   </div>
 
   <!-- __INLINE_LIBS__ -->
@@ -1607,6 +2054,39 @@
           pageTitle: 'DocuGrain — Офлайн симулятор сканера',
           appTitle: 'DocuGrain',
           appSubtitle: '100% офлайн симулятор сканера',
+          tabScan: 'Симулятор скану',
+          tabCompress: 'Стиснення PDF',
+          tabNavAria: 'Режим програми',
+          cmpLeftTitle: '1. Закиньте PDF-файли',
+          cmpRightTitle: '2. Готові файли — витягуйте мишкою',
+          cmpRecompressBtn: 'Перестиснути',
+          cmpClearBtn: 'Очистити',
+          cmpDesktopOnly: 'Стиснення через Ghostscript і витягування файлів мишкою працюють у desktop-додатку DocuGrain (.exe). У браузерному HTML доступна вкладка «Симулятор скану».',
+          cmpPresetAria: 'Рівень стиснення',
+          cmpGentle: 'Дбайливе',
+          cmpGentleDesc: '220 DPI • макс. якість',
+          cmpBalanced: 'Баланс',
+          cmpBalancedDesc: '150 DPI • оптимально',
+          cmpStrong: 'Сильне',
+          cmpStrongDesc: '110 DPI • мінімум МБ',
+          cmpDropTitle: 'Перетягніть один або пачку PDF',
+          cmpDropDesc: 'Текст, шрифти й вектори залишаться чіткими та виділятимуться — стискаються лише важкі зображення та структура PDF.',
+          cmpChooseBtn: 'Вибрати PDF',
+          cmpDragAll: 'Витягнути всі',
+          cmpSaveAll: 'Зберегти всі в папку',
+          cmpOutputEmpty: 'Стиснені PDF з\'являться тут. Їх можна схопити мишкою й перетягнути прямо в Telegram, папку чи браузер — або зберегти кнопкою.',
+          cmpStatusQueued: 'У черзі...',
+          cmpStatusWorking: 'Стискається (Ghostscript)...',
+          cmpStatusDone: 'Готово',
+          cmpStatusOptimal: 'Вже оптимальний',
+          cmpStatusError: 'Помилка',
+          cmpSaveBtn: 'Зберегти',
+          cmpFolderBtn: 'Папка',
+          cmpDragTip: 'Потягніть картку мишкою в Telegram / папку',
+          cmpSummary: (n, fromStr, toStr) => `${n} ${n === 1 ? 'файл' : (n >= 2 && n <= 4 ? 'файли' : 'файлів')} • ${fromStr} → ${toStr}`,
+          cmpSavedAll: (n) => `Збережено файлів у папку: ${n}.`,
+          cmpSavedOne: (name) => `Збережено ${name}.`,
+          cmpOnlyPdf: 'Для стиснення підтримуються лише PDF-файли.',
           openBtn: 'Відкрити PDF / фото',
           langAria: 'Мова інтерфейсу',
           themeLightAria: 'Увімкнути світлу тему',
@@ -1757,6 +2237,39 @@
           pageTitle: 'DocuGrain — Offline PDF Scanner Simulator',
           appTitle: 'DocuGrain',
           appSubtitle: '100% offline PDF scanner simulator',
+          tabScan: 'Scan Simulator',
+          tabCompress: 'PDF Compressor',
+          tabNavAria: 'Application mode',
+          cmpLeftTitle: '1. Drop PDF files here',
+          cmpRightTitle: '2. Ready files — drag out',
+          cmpRecompressBtn: 'Recompress',
+          cmpClearBtn: 'Clear',
+          cmpDesktopOnly: 'Ghostscript PDF compression and native drag-out work in the DocuGrain desktop app (.exe). In browser HTML mode, use the Scan Simulator tab.',
+          cmpPresetAria: 'Compression level',
+          cmpGentle: 'Gentle',
+          cmpGentleDesc: '220 DPI • max quality',
+          cmpBalanced: 'Balanced',
+          cmpBalancedDesc: '150 DPI • recommended',
+          cmpStrong: 'Strong',
+          cmpStrongDesc: '110 DPI • smallest MB',
+          cmpDropTitle: 'Drop one or multiple PDFs',
+          cmpDropDesc: 'Text, fonts, and vectors stay crisp and selectable — only heavy embedded images and PDF structure are optimized.',
+          cmpChooseBtn: 'Choose PDFs',
+          cmpDragAll: 'Drag all out',
+          cmpSaveAll: 'Save all to folder',
+          cmpOutputEmpty: 'Compressed PDFs will appear here. Grab any card and drag it straight into Telegram, Explorer, or Mail — or save with one click.',
+          cmpStatusQueued: 'Queued...',
+          cmpStatusWorking: 'Compressing (Ghostscript)...',
+          cmpStatusDone: 'Done',
+          cmpStatusOptimal: 'Already optimal',
+          cmpStatusError: 'Error',
+          cmpSaveBtn: 'Save',
+          cmpFolderBtn: 'Folder',
+          cmpDragTip: 'Drag card out to Telegram or folder',
+          cmpSummary: (n, fromStr, toStr) => `${n} ${n === 1 ? 'file' : 'files'} • ${fromStr} → ${toStr}`,
+          cmpSavedAll: (n) => `Saved ${n} file(s) to folder.`,
+          cmpSavedOne: (name) => `Saved ${name}.`,
+          cmpOnlyPdf: 'Only PDF files are supported for compression.',
           openBtn: 'Open PDF / Image',
           langAria: 'Interface language',
           themeLightAria: 'Switch to light theme',
@@ -2091,6 +2604,8 @@
         });
 
         $('lang-switch').setAttribute('aria-label', t('langAria'));
+        $('app-tabs').setAttribute('aria-label', t('tabNavAria'));
+        $('cmp-preset-group').setAttribute('aria-label', t('cmpPresetAria'));
         $('controls-panel').setAttribute('aria-label', t('controlsAria'));
         $('color-mode-group').setAttribute('aria-label', t('colorModeLabel'));
         $('paper-tint-group').setAttribute('aria-label', t('paperTintLabel'));
@@ -2107,6 +2622,7 @@
         syncScanEnabledUI();
         renderOverlayControls();
         renderOverlayLayer();
+        renderCompressUI();
 
         if (!state.numPages) {
           setStatus(t('statusIdle'));
@@ -3400,7 +3916,13 @@
       }
 
       /* ---------- File Triggers & Drag-and-Drop ---------- */
-      $('header-open-btn').addEventListener('click', () => fileInput.click());
+      $('header-open-btn').addEventListener('click', () => {
+        if (activeAppTab === 'compress') {
+          $('cmp-file-input').click();
+        } else {
+          fileInput.click();
+        }
+      });
       $('dropzone-open-btn').addEventListener('click', () => fileInput.click());
       $('sample-btn').addEventListener('click', loadSampleDocument);
 
@@ -3609,6 +4131,406 @@
           exportJpgBtn.disabled = false;
           cancelExportBtn.hidden = true;
           exportProgress.hidden = true;
+        }
+      });
+
+      /* ---------- App Mode Tabs (Scan Simulator | PDF Compressor) ---------- */
+      let activeAppTab = 'scan';
+      const scanWorkspace = $('scan-workspace');
+      const compressWorkspace = $('compress-workspace');
+
+      function switchAppTab(tab) {
+        activeAppTab = tab === 'compress' ? 'compress' : 'scan';
+        scanWorkspace.hidden = activeAppTab !== 'scan';
+        compressWorkspace.hidden = activeAppTab !== 'compress';
+        document.querySelectorAll('.app-tab').forEach((btn) => {
+          btn.setAttribute('aria-pressed', btn.dataset.appTab === activeAppTab ? 'true' : 'false');
+        });
+      }
+
+      $('app-tabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.app-tab');
+        if (!btn) return;
+        switchAppTab(btn.dataset.appTab);
+      });
+
+      /* ---------- PDF Compressor (Ghostscript + Native Drag-Out) ---------- */
+      const compressState = {
+        preset: 'balanced',
+        items: [], // { id, file, name, originalSize, status, outputPath, outputName, compressedSize, keptOriginal, error }
+        running: false
+      };
+      let cmpIdSeq = 1;
+
+      function getTauriInvoke() {
+        return window.__TAURI__ && window.__TAURI__.core && typeof window.__TAURI__.core.invoke === 'function'
+          ? window.__TAURI__.core.invoke
+          : null;
+      }
+
+      function formatBytes(bytes) {
+        if (bytes >= 1024 * 1024) {
+          return t('sizeMb')((bytes / (1024 * 1024)).toFixed(2));
+        }
+        return t('sizeKb')(Math.max(1, Math.round(bytes / 1024)));
+      }
+
+      function setCmpStatus(msg, type = 'normal') {
+        const el = $('cmp-status');
+        el.textContent = msg;
+        el.classList.toggle('is-error', type === 'error');
+        el.classList.toggle('is-success', type === 'success');
+      }
+
+      function attachNativeDragOut(el, getPathsFn) {
+        el.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0) return;
+          if (e.target.closest('button')) return;
+          const invoke = getTauriInvoke();
+          if (!invoke) return;
+
+          const startX = e.clientX;
+          const startY = e.clientY;
+          let started = false;
+
+          function cleanup() {
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', cleanup);
+            window.removeEventListener('pointercancel', cleanup);
+          }
+
+          function onMove(ev) {
+            if (started) return;
+            if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < 5) return;
+            started = true;
+            cleanup();
+            const paths = getPathsFn();
+            if (!paths || !paths.length) return;
+            invoke('drag_files_out', { paths }).catch((err) => {
+              console.error(err);
+              setCmpStatus(String(err), 'error');
+            });
+          }
+
+          window.addEventListener('pointermove', onMove);
+          window.addEventListener('pointerup', cleanup);
+          window.addEventListener('pointercancel', cleanup);
+        });
+      }
+
+      function renderCompressUI() {
+        const isDesktop = Boolean(getTauriInvoke());
+        $('cmp-desktop-notice').hidden = isDesktop;
+
+        const inList = $('cmp-input-list');
+        const outList = $('cmp-output-list');
+        const items = compressState.items;
+        const doneItems = items.filter((i) => i.status === 'done');
+
+        $('cmp-in-count').textContent = String(items.length);
+        $('cmp-out-count').textContent = String(doneItems.length);
+        $('cmp-clear-btn').hidden = items.length === 0 || compressState.running;
+        $('cmp-recompress-btn').hidden = items.length === 0 || compressState.running || !isDesktop;
+
+        inList.innerHTML = '';
+        for (const item of items) {
+          const card = document.createElement('div');
+          card.className = 'c-card';
+
+          const icon = document.createElement('div');
+          icon.className = 'drag-grip';
+          icon.setAttribute('aria-hidden', 'true');
+          icon.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
+
+          const info = document.createElement('div');
+          info.className = 'c-card-info';
+          const nameEl = document.createElement('span');
+          nameEl.className = 'c-card-name';
+          nameEl.textContent = item.name;
+          const metaEl = document.createElement('div');
+          metaEl.className = 'c-card-meta';
+          const sizeSpan = document.createElement('span');
+          sizeSpan.textContent = formatBytes(item.originalSize);
+          const statusSpan = document.createElement('span');
+          if (item.status === 'queued') {
+            statusSpan.className = 'savings-pill is-neutral';
+            statusSpan.textContent = t('cmpStatusQueued');
+          } else if (item.status === 'working') {
+            statusSpan.className = 'savings-pill is-neutral';
+            statusSpan.textContent = t('cmpStatusWorking');
+          } else if (item.status === 'done') {
+            statusSpan.className = 'savings-pill';
+            statusSpan.textContent = t('cmpStatusDone');
+          } else {
+            statusSpan.className = 'savings-pill is-error';
+            statusSpan.textContent = item.error ? `${t('cmpStatusError')}: ${item.error}` : t('cmpStatusError');
+          }
+          metaEl.append(sizeSpan, statusSpan);
+          info.append(nameEl, metaEl);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'overlay-del-btn';
+          delBtn.textContent = '×';
+          delBtn.disabled = item.status === 'working';
+          delBtn.setAttribute('aria-label', `${t('ovDeleteAria')}: ${item.name}`);
+          delBtn.addEventListener('click', () => {
+            compressState.items = compressState.items.filter((x) => x.id !== item.id);
+            renderCompressUI();
+          });
+
+          card.append(icon, info, delBtn);
+          inList.appendChild(card);
+        }
+
+        /* Right column: compressed draggable cards */
+        $('cmp-output-empty').hidden = doneItems.length > 0;
+        outList.hidden = doneItems.length === 0;
+        $('cmp-save-all-btn').hidden = doneItems.length === 0 || !isDesktop;
+        $('cmp-drag-all').hidden = doneItems.length < 2 || !isDesktop;
+        if (doneItems.length >= 2) {
+          $('cmp-drag-all-label').textContent = `${t('cmpDragAll')} (${doneItems.length})`;
+        }
+
+        if (doneItems.length > 0) {
+          const totalIn = doneItems.reduce((s, x) => s + x.originalSize, 0);
+          const totalOut = doneItems.reduce((s, x) => s + x.compressedSize, 0);
+          const savedPct = totalIn > 0 ? Math.max(0, Math.round((1 - totalOut / totalIn) * 100)) : 0;
+          $('cmp-summary').hidden = false;
+          $('cmp-summary-text').textContent = t('cmpSummary')(doneItems.length, formatBytes(totalIn), formatBytes(totalOut));
+          const badge = $('cmp-summary-badge');
+          badge.textContent = savedPct > 0 ? `-${savedPct}%` : t('cmpStatusOptimal');
+          badge.classList.toggle('is-neutral', savedPct === 0);
+        } else {
+          $('cmp-summary').hidden = true;
+        }
+
+        outList.innerHTML = '';
+        for (const item of doneItems) {
+          const card = document.createElement('div');
+          card.className = 'c-card is-draggable';
+          card.title = t('cmpDragTip');
+
+          const grip = document.createElement('div');
+          grip.className = 'drag-grip';
+          grip.setAttribute('aria-hidden', 'true');
+          grip.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></svg>';
+
+          const info = document.createElement('div');
+          info.className = 'c-card-info';
+          const nameEl = document.createElement('span');
+          nameEl.className = 'c-card-name';
+          nameEl.textContent = item.outputName;
+
+          const metaEl = document.createElement('div');
+          metaEl.className = 'c-card-meta';
+          const sizeDiff = document.createElement('span');
+          sizeDiff.textContent = `${formatBytes(item.originalSize)} → ${formatBytes(item.compressedSize)}`;
+          const pct = item.originalSize > 0 ? Math.max(0, Math.round((1 - item.compressedSize / item.originalSize) * 100)) : 0;
+          const pill = document.createElement('span');
+          pill.className = 'savings-pill' + (item.keptOriginal || pct === 0 ? ' is-neutral' : '');
+          pill.textContent = item.keptOriginal || pct === 0 ? t('cmpStatusOptimal') : `-${pct}%`;
+          metaEl.append(sizeDiff, pill);
+          info.append(nameEl, metaEl);
+
+          const actions = document.createElement('div');
+          actions.className = 'c-card-actions';
+
+          const saveBtn = document.createElement('button');
+          saveBtn.type = 'button';
+          saveBtn.className = 'btn btn-subtle';
+          saveBtn.textContent = t('cmpSaveBtn');
+          saveBtn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const invoke = getTauriInvoke();
+            if (!invoke) return;
+            try {
+              const saved = await invoke('save_existing_file', {
+                sourcePath: item.outputPath,
+                suggestedName: item.outputName
+              });
+              if (saved) setCmpStatus(t('cmpSavedOne')(item.outputName), 'success');
+            } catch (err) {
+              setCmpStatus(String(err), 'error');
+            }
+          });
+
+          const folderBtn = document.createElement('button');
+          folderBtn.type = 'button';
+          folderBtn.className = 'btn';
+          folderBtn.textContent = t('cmpFolderBtn');
+          folderBtn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const invoke = getTauriInvoke();
+            if (!invoke) return;
+            try {
+              await invoke('reveal_in_explorer', { path: item.outputPath });
+            } catch (err) {
+              setCmpStatus(String(err), 'error');
+            }
+          });
+
+          actions.append(saveBtn, folderBtn);
+          card.append(grip, info, actions);
+
+          attachNativeDragOut(card, () => [item.outputPath]);
+          outList.appendChild(card);
+        }
+      }
+
+      async function processCompressQueue() {
+        if (compressState.running) return;
+        const invoke = getTauriInvoke();
+        if (!invoke) {
+          setCmpStatus(t('cmpDesktopOnly'), 'error');
+          return;
+        }
+
+        compressState.running = true;
+        renderCompressUI();
+
+        try {
+          while (true) {
+            const next = compressState.items.find((i) => i.status === 'queued');
+            if (!next) break;
+
+            next.status = 'working';
+            next.error = null;
+            renderCompressUI();
+
+            try {
+              const ab = await next.file.arrayBuffer();
+              const res = await invoke('compress_pdf_bytes', {
+                filename: next.name,
+                dataBase64: bytesToBase64(new Uint8Array(ab)),
+                preset: compressState.preset
+              });
+              next.status = 'done';
+              next.outputPath = res.outputPath;
+              next.outputName = res.outputName;
+              next.compressedSize = res.compressedSize;
+              next.keptOriginal = res.keptOriginal;
+            } catch (err) {
+              console.error(err);
+              next.status = 'error';
+              next.error = String(err);
+            }
+            renderCompressUI();
+          }
+        } finally {
+          compressState.running = false;
+          renderCompressUI();
+        }
+      }
+
+      function enqueueCompressFiles(fileList) {
+        const pdfs = Array.from(fileList || []).filter(
+          (f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name)
+        );
+        if (!pdfs.length) {
+          setCmpStatus(t('cmpOnlyPdf'), 'error');
+          return;
+        }
+        setCmpStatus('');
+        for (const f of pdfs) {
+          compressState.items.push({
+            id: `cmp_${cmpIdSeq++}`,
+            file: f,
+            name: f.name,
+            originalSize: f.size,
+            status: 'queued',
+            outputPath: null,
+            outputName: '',
+            compressedSize: 0,
+            keptOriginal: false,
+            error: null
+          });
+        }
+        renderCompressUI();
+        processCompressQueue();
+      }
+
+      /* Compressor UI event bindings */
+      document.querySelectorAll('input[name="cmpPreset"]').forEach((el) => {
+        el.addEventListener('change', () => {
+          compressState.preset = el.value;
+        });
+      });
+
+      const cmpDropzone = $('cmp-dropzone');
+      const cmpFileInput = $('cmp-file-input');
+
+      $('cmp-choose-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        cmpFileInput.click();
+      });
+
+      cmpDropzone.addEventListener('click', () => cmpFileInput.click());
+      cmpDropzone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          cmpFileInput.click();
+        }
+      });
+
+      cmpFileInput.addEventListener('change', () => {
+        if (cmpFileInput.files && cmpFileInput.files.length) {
+          enqueueCompressFiles(cmpFileInput.files);
+          cmpFileInput.value = '';
+        }
+      });
+
+      const leftCompressCol = compressWorkspace.querySelector('.compress-col');
+      ['dragenter', 'dragover'].forEach((evt) => {
+        leftCompressCol.addEventListener(evt, (e) => {
+          e.preventDefault();
+          cmpDropzone.classList.add('is-dragover');
+        });
+      });
+      leftCompressCol.addEventListener('dragleave', (e) => {
+        if (!leftCompressCol.contains(e.relatedTarget)) {
+          cmpDropzone.classList.remove('is-dragover');
+        }
+      });
+      leftCompressCol.addEventListener('drop', (e) => {
+        e.preventDefault();
+        cmpDropzone.classList.remove('is-dragover');
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+          enqueueCompressFiles(e.dataTransfer.files);
+        }
+      });
+
+      $('cmp-clear-btn').addEventListener('click', () => {
+        if (compressState.running) return;
+        compressState.items = [];
+        setCmpStatus('');
+        renderCompressUI();
+      });
+
+      $('cmp-recompress-btn').addEventListener('click', () => {
+        if (compressState.running || !compressState.items.length) return;
+        for (const item of compressState.items) {
+          item.status = 'queued';
+          item.error = null;
+        }
+        renderCompressUI();
+        processCompressQueue();
+      });
+
+      attachNativeDragOut($('cmp-drag-all'), () =>
+        compressState.items.filter((i) => i.status === 'done' && i.outputPath).map((i) => i.outputPath)
+      );
+
+      $('cmp-save-all-btn').addEventListener('click', async () => {
+        const invoke = getTauriInvoke();
+        if (!invoke) return;
+        const paths = compressState.items.filter((i) => i.status === 'done' && i.outputPath).map((i) => i.outputPath);
+        if (!paths.length) return;
+        try {
+          const count = await invoke('save_files_to_folder', { paths });
+          if (count > 0) setCmpStatus(t('cmpSavedAll')(count), 'success');
+        } catch (err) {
+          setCmpStatus(String(err), 'error');
         }
       });
 

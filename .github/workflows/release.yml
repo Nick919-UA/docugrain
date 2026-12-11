@@ -1,4 +1,4 @@
-name: Build & Release Windows App (Tauri v2)
+name: Build & Release Windows App (Tauri v2 + Ghostscript)
 
 on:
   push:
@@ -35,6 +35,39 @@ jobs:
 
       - name: Install Node dependencies
         run: npm ci
+
+      - name: Download, verify & bundle Ghostscript 10.08.1 (Windows x64)
+        shell: pwsh
+        run: |
+          $gsUrl = "https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs10081/gs10081w64.exe"
+          $gsExe = Join-Path $env:RUNNER_TEMP "gs10081w64.exe"
+          $extractDir = Join-Path $env:RUNNER_TEMP "gs-extract"
+          $stageDir = Join-Path $env:RUNNER_TEMP "gs-stage"
+
+          Invoke-WebRequest -Uri $gsUrl -OutFile $gsExe
+          7z x $gsExe "-o$extractDir" -y | Out-Null
+
+          New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
+          $binExe = Get-ChildItem -Path $extractDir -Recurse -Filter "gswin64c.exe" | Select-Object -First 1
+          $binDll = Get-ChildItem -Path $extractDir -Recurse -Filter "gsdll64.dll" | Select-Object -First 1
+          if (-not $binExe -or -not $binDll) {
+            throw "Could not find gswin64c.exe or gsdll64.dll in extracted Ghostscript archive!"
+          }
+          Copy-Item $binExe.FullName (Join-Path $stageDir "gswin64c.exe")
+          Copy-Item $binDll.FullName (Join-Path $stageDir "gsdll64.dll")
+
+          # Smoke-test standalone 2-file Ghostscript PDF compression
+          $smokeIn = Join-Path $env:RUNNER_TEMP "smoke-in.pdf"
+          $smokeOut = Join-Path $env:RUNNER_TEMP "smoke-out.pdf"
+          node -e "const fs=require('fs'), {PDFDocument}=require('pdf-lib'); (async()=>{ const d=await PDFDocument.create(); d.addPage([400,400]); fs.writeFileSync(process.argv[1], await d.save()); })()" "$smokeIn"
+          & (Join-Path $stageDir "gswin64c.exe") -sDEVICE=pdfwrite -dCompatibilityLevel=1.5 -dPDFSETTINGS=/ebook -dNOPAUSE -dQUIET -dBATCH -dSAFER "-sOutputFile=$smokeOut" "$smokeIn"
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path $smokeOut) -or (Get-Item $smokeOut).Length -eq 0) {
+            throw "Ghostscript standalone smoke test failed!"
+          }
+          Write-Host "Ghostscript standalone smoke test PASSED."
+
+          Compress-Archive -Path (Join-Path $stageDir "*") -DestinationPath "src-tauri/gs-bundle.zip" -CompressionLevel Optimal -Force
+          Get-Item "src-tauri/gs-bundle.zip" | Select-Object Name, @{Name='SizeMB';Expression={[math]::Round($_.Length/1MB,2)}}
 
       - name: Build offline HTML & Tauri Windows .exe
         run: npm run build:win

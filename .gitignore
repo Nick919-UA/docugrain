@@ -3,6 +3,7 @@ dist/
 dist-web/
 release-assets/
 src-tauri/target/
+src-tauri/gs-bundle.zip
 docugrain.html
 scanforge.html
 scan-simulator.html

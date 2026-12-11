@@ -1,7 +1,7 @@
 [package]
 name = "docugrain"
-version = "1.2.0"
-description = "DocuGrain — 100% offline PDF & image scanner simulator (UA / EN)"
+version = "1.3.0"
+description = "DocuGrain — 100% offline PDF scanner simulator & Ghostscript PDF compressor (UA / EN)"
 authors = ["Nick919-UA"]
 license = "MIT"
 edition = "2021"
@@ -16,6 +16,8 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
+drag = "2.1"
+zip = { version = "2", default-features = false, features = ["deflate"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 base64 = "0.22"
