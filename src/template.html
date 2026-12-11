@@ -4275,6 +4275,10 @@
           delBtn.disabled = item.status === 'working';
           delBtn.setAttribute('aria-label', `${t('ovDeleteAria')}: ${item.name}`);
           delBtn.addEventListener('click', () => {
+            if (item.outputPath) {
+              const invoke = getTauriInvoke();
+              if (invoke) invoke('cleanup_temp_files', { paths: [item.outputPath] }).catch(() => {});
+            }
             compressState.items = compressState.items.filter((x) => x.id !== item.id);
             renderCompressUI();
           });
@@ -4502,6 +4506,8 @@
 
       $('cmp-clear-btn').addEventListener('click', () => {
         if (compressState.running) return;
+        const invoke = getTauriInvoke();
+        if (invoke) invoke('cleanup_all_temp').catch(() => {});
         compressState.items = [];
         setCmpStatus('');
         renderCompressUI();
@@ -4509,8 +4515,14 @@
 
       $('cmp-recompress-btn').addEventListener('click', () => {
         if (compressState.running || !compressState.items.length) return;
+        const oldPaths = compressState.items.map((i) => i.outputPath).filter(Boolean);
+        if (oldPaths.length) {
+          const invoke = getTauriInvoke();
+          if (invoke) invoke('cleanup_temp_files', { paths: oldPaths }).catch(() => {});
+        }
         for (const item of compressState.items) {
           item.status = 'queued';
+          item.outputPath = null;
           item.error = null;
         }
         renderCompressUI();

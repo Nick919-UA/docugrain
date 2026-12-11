@@ -134,15 +134,24 @@ fn ensure_ghostscript(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     }
 }
 
+fn compressed_temp_root() -> PathBuf {
+    std::env::temp_dir().join("DocuGrain-Compressed")
+}
+
+fn wipe_all_compressed_temp() {
+    let root = compressed_temp_root();
+    if root.exists() {
+        let _ = std::fs::remove_dir_all(&root);
+    }
+}
+
 fn unique_work_dir() -> Result<PathBuf, String> {
     let ts = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_millis())
         .unwrap_or(0);
     let seq = JOB_COUNTER.fetch_add(1, Ordering::Relaxed);
-    let dir = std::env::temp_dir()
-        .join("DocuGrain-Compressed")
-        .join(format!("{ts}-{seq}"));
+    let dir = compressed_temp_root().join(format!("{ts}-{seq}"));
     std::fs::create_dir_all(&dir).map_err(|e| format!("Failed to create temp folder: {e}"))?;
     Ok(dir)
 }
@@ -379,6 +388,40 @@ async fn save_files_to_folder(
 }
 
 #[tauri::command]
+fn cleanup_temp_files(paths: Vec<String>) {
+    let root = compressed_temp_root();
+    let Ok(canon_root) = std::fs::canonicalize(&root) else {
+        return;
+    };
+    for raw in paths {
+        let p = PathBuf::from(&raw);
+        let Ok(canon_p) = std::fs::canonicalize(&p) else {
+            continue;
+        };
+        if !canon_p.starts_with(&canon_root) || canon_p == canon_root {
+            continue;
+        }
+        let _ = std::fs::remove_file(&canon_p);
+        if let Some(parent) = canon_p.parent() {
+            if parent != canon_root && parent.starts_with(&canon_root) {
+                let _ = std::fs::remove_dir_all(parent);
+            }
+        }
+    }
+    // Remove root folder too if it's now empty
+    if let Ok(mut entries) = std::fs::read_dir(&canon_root) {
+        if entries.next().is_none() {
+            let _ = std::fs::remove_dir(&canon_root);
+        }
+    }
+}
+
+#[tauri::command]
+fn cleanup_all_temp() {
+    wipe_all_compressed_temp();
+}
+
+#[tauri::command]
 fn reveal_in_explorer(path: String) -> Result<(), String> {
     let p = PathBuf::from(&path);
     if !p.exists() {
@@ -471,6 +514,9 @@ fn get_initial_file() -> Option<InitialFilePayload> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // Clean any leftover compressed temp files from previous crashed sessions
+    wipe_all_compressed_temp();
+
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
@@ -480,8 +526,15 @@ pub fn run() {
             drag_files_out,
             save_existing_file,
             save_files_to_folder,
-            reveal_in_explorer
+            reveal_in_explorer,
+            cleanup_temp_files,
+            cleanup_all_temp
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running DocuGrain");
+        .build(tauri::generate_context!())
+        .expect("error while building DocuGrain")
+        .run(|_app_handle, event| {
+            if let tauri::RunEvent::Exit = event {
+                wipe_all_compressed_temp();
+            }
+        });
 }
