@@ -1533,6 +1533,50 @@
       font-size: 12.5px;
     }
 
+    .save-dir-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .save-dir-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .save-dir-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .save-dir-path {
+      font-size: 12px;
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 4px 8px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      direction: rtl;
+      text-align: left;
+    }
+
+    .save-dir-bar .check-item {
+      font-size: 12.5px;
+      min-height: 22px;
+    }
+
     [hidden] {
       display: none !important;
     }
@@ -2026,6 +2070,18 @@
           </div>
         </div>
 
+        <div class="save-dir-bar" id="cmp-save-dir-bar">
+          <div class="save-dir-row">
+            <span class="save-dir-label" data-i18n="cmpSaveDirLabel">Папка збереження:</span>
+            <span class="save-dir-path" id="cmp-save-dir-path">Downloads</span>
+            <button type="button" class="btn" id="cmp-pick-dir-btn" style="min-height:28px;padding:3px 9px;font-size:12px;" data-i18n="cmpChangeDirBtn">Змінити…</button>
+          </div>
+          <label class="check-item" for="cmp-auto-save">
+            <input type="checkbox" id="cmp-auto-save">
+            <span data-i18n="cmpAutoSaveLabel">Зберігати автоматично одразу після стиснення</span>
+          </label>
+        </div>
+
         <div class="compress-summary" id="cmp-summary" hidden>
           <span id="cmp-summary-text"></span>
           <span class="savings-pill" id="cmp-summary-badge"></span>
@@ -2073,7 +2129,14 @@
           cmpDropDesc: 'Текст, шрифти й вектори залишаться чіткими та виділятимуться — стискаються лише важкі зображення та структура PDF.',
           cmpChooseBtn: 'Вибрати PDF',
           cmpDragAll: 'Витягнути всі',
-          cmpSaveAll: 'Зберегти всі в папку',
+          cmpSaveAll: 'Зберегти всі',
+          cmpSaveDirLabel: 'Папка збереження:',
+          cmpChangeDirBtn: 'Змінити…',
+          cmpSaveDirAsk: 'Запитувати щоразу',
+          cmpAutoSaveLabel: 'Зберігати автоматично одразу після стиснення',
+          cmpSavedBadge: 'Збережено',
+          cmpSavedToDir: (name, dir) => `Збережено ${name} → ${dir}`,
+          cmpSavedAllToDir: (n, dir) => `Збережено файлів (${n}) → ${dir}`,
           cmpOutputEmpty: 'Стиснені PDF з\'являться тут. Їх можна схопити мишкою й перетягнути прямо в Telegram, папку чи браузер — або зберегти кнопкою.',
           cmpStatusQueued: 'У черзі...',
           cmpStatusWorking: 'Стискається (Ghostscript)...',
@@ -2256,7 +2319,14 @@
           cmpDropDesc: 'Text, fonts, and vectors stay crisp and selectable — only heavy embedded images and PDF structure are optimized.',
           cmpChooseBtn: 'Choose PDFs',
           cmpDragAll: 'Drag all out',
-          cmpSaveAll: 'Save all to folder',
+          cmpSaveAll: 'Save all',
+          cmpSaveDirLabel: 'Save folder:',
+          cmpChangeDirBtn: 'Change…',
+          cmpSaveDirAsk: 'Ask every time',
+          cmpAutoSaveLabel: 'Auto-save to folder right after compression',
+          cmpSavedBadge: 'Saved',
+          cmpSavedToDir: (name, dir) => `Saved ${name} → ${dir}`,
+          cmpSavedAllToDir: (n, dir) => `Saved ${n} file(s) → ${dir}`,
           cmpOutputEmpty: 'Compressed PDFs will appear here. Grab any card and drag it straight into Telegram, Explorer, or Mail — or save with one click.',
           cmpStatusQueued: 'Queued...',
           cmpStatusWorking: 'Compressing (Ghostscript)...',
@@ -4155,12 +4225,45 @@
       });
 
       /* ---------- PDF Compressor (Ghostscript + Native Drag-Out) ---------- */
+      function loadSavedCompressDir() {
+        try { return localStorage.getItem('docugrain-save-dir') || ''; } catch { return ''; }
+      }
+      function loadAutoSavePref() {
+        try { return localStorage.getItem('docugrain-auto-save') === '1'; } catch { return false; }
+      }
+
       const compressState = {
         preset: 'balanced',
-        items: [], // { id, file, name, originalSize, status, outputPath, outputName, compressedSize, keptOriginal, error }
+        saveDir: loadSavedCompressDir(),
+        autoSave: loadAutoSavePref(),
+        items: [], // { id, file, name, originalSize, status, outputPath, savedPath, outputName, compressedSize, keptOriginal, error }
         running: false
       };
       let cmpIdSeq = 1;
+
+      function updateSaveDirUI() {
+        const isDesktop = Boolean(getTauriInvoke());
+        $('cmp-save-dir-bar').hidden = !isDesktop;
+        $('cmp-save-dir-path').textContent = compressState.saveDir || t('cmpSaveDirAsk');
+        $('cmp-save-dir-path').title = compressState.saveDir || '';
+        $('cmp-auto-save').checked = compressState.autoSave;
+      }
+
+      async function initDefaultSaveDir() {
+        const invoke = getTauriInvoke();
+        if (!invoke || compressState.saveDir) {
+          updateSaveDirUI();
+          return;
+        }
+        try {
+          const dl = await invoke('get_default_downloads_dir');
+          if (dl) {
+            compressState.saveDir = dl;
+            try { localStorage.setItem('docugrain-save-dir', dl); } catch {}
+          }
+        } catch {}
+        updateSaveDirUI();
+      }
 
       function getTauriInvoke() {
         return window.__TAURI__ && window.__TAURI__.core && typeof window.__TAURI__.core.invoke === 'function'
@@ -4221,6 +4324,7 @@
       function renderCompressUI() {
         const isDesktop = Boolean(getTauriInvoke());
         $('cmp-desktop-notice').hidden = isDesktop;
+        updateSaveDirUI();
 
         const inList = $('cmp-input-list');
         const outList = $('cmp-output-list');
@@ -4335,6 +4439,12 @@
           pill.className = 'savings-pill' + (item.keptOriginal || pct === 0 ? ' is-neutral' : '');
           pill.textContent = item.keptOriginal || pct === 0 ? t('cmpStatusOptimal') : `-${pct}%`;
           metaEl.append(sizeDiff, pill);
+          if (item.savedPath) {
+            const savedBadge = document.createElement('span');
+            savedBadge.className = 'savings-pill';
+            savedBadge.textContent = `✓ ${t('cmpSavedBadge')}`;
+            metaEl.append(savedBadge);
+          }
           info.append(nameEl, metaEl);
 
           const actions = document.createElement('div');
@@ -4349,11 +4459,23 @@
             const invoke = getTauriInvoke();
             if (!invoke) return;
             try {
-              const saved = await invoke('save_existing_file', {
-                sourcePath: item.outputPath,
-                suggestedName: item.outputName
-              });
-              if (saved) setCmpStatus(t('cmpSavedOne')(item.outputName), 'success');
+              if (compressState.saveDir) {
+                const resPaths = await invoke('copy_files_to_dir', {
+                  paths: [item.outputPath],
+                  destDir: compressState.saveDir
+                });
+                if (resPaths && resPaths.length) {
+                  item.savedPath = resPaths[0];
+                  renderCompressUI();
+                  setCmpStatus(t('cmpSavedToDir')(item.outputName, compressState.saveDir), 'success');
+                }
+              } else {
+                const saved = await invoke('save_existing_file', {
+                  sourcePath: item.outputPath,
+                  suggestedName: item.outputName
+                });
+                if (saved) setCmpStatus(t('cmpSavedOne')(item.outputName), 'success');
+              }
             } catch (err) {
               setCmpStatus(String(err), 'error');
             }
@@ -4368,7 +4490,7 @@
             const invoke = getTauriInvoke();
             if (!invoke) return;
             try {
-              await invoke('reveal_in_explorer', { path: item.outputPath });
+              await invoke('reveal_in_explorer', { path: item.savedPath || item.outputPath });
             } catch (err) {
               setCmpStatus(String(err), 'error');
             }
@@ -4411,9 +4533,25 @@
               });
               next.status = 'done';
               next.outputPath = res.outputPath;
+              next.savedPath = null;
               next.outputName = res.outputName;
               next.compressedSize = res.compressedSize;
               next.keptOriginal = res.keptOriginal;
+
+              if (compressState.autoSave && compressState.saveDir) {
+                try {
+                  const savedList = await invoke('copy_files_to_dir', {
+                    paths: [next.outputPath],
+                    destDir: compressState.saveDir
+                  });
+                  if (savedList && savedList.length) {
+                    next.savedPath = savedList[0];
+                    setCmpStatus(t('cmpSavedToDir')(next.outputName, compressState.saveDir), 'success');
+                  }
+                } catch (saveErr) {
+                  setCmpStatus(String(saveErr), 'error');
+                }
+              }
             } catch (err) {
               console.error(err);
               next.status = 'error';
@@ -4523,6 +4661,7 @@
         for (const item of compressState.items) {
           item.status = 'queued';
           item.outputPath = null;
+          item.savedPath = null;
           item.error = null;
         }
         renderCompressUI();
@@ -4533,14 +4672,49 @@
         compressState.items.filter((i) => i.status === 'done' && i.outputPath).map((i) => i.outputPath)
       );
 
+      $('cmp-pick-dir-btn').addEventListener('click', async () => {
+        const invoke = getTauriInvoke();
+        if (!invoke) return;
+        try {
+          const picked = await invoke('pick_folder_dialog');
+          if (picked) {
+            compressState.saveDir = picked;
+            try { localStorage.setItem('docugrain-save-dir', picked); } catch {}
+            updateSaveDirUI();
+          }
+        } catch (err) {
+          setCmpStatus(String(err), 'error');
+        }
+      });
+
+      $('cmp-auto-save').addEventListener('change', (e) => {
+        compressState.autoSave = e.target.checked;
+        try { localStorage.setItem('docugrain-auto-save', compressState.autoSave ? '1' : '0'); } catch {}
+      });
+
       $('cmp-save-all-btn').addEventListener('click', async () => {
         const invoke = getTauriInvoke();
         if (!invoke) return;
-        const paths = compressState.items.filter((i) => i.status === 'done' && i.outputPath).map((i) => i.outputPath);
+        const doneItems = compressState.items.filter((i) => i.status === 'done' && i.outputPath);
+        const paths = doneItems.map((i) => i.outputPath);
         if (!paths.length) return;
         try {
-          const count = await invoke('save_files_to_folder', { paths });
-          if (count > 0) setCmpStatus(t('cmpSavedAll')(count), 'success');
+          if (compressState.saveDir) {
+            const savedList = await invoke('copy_files_to_dir', {
+              paths,
+              destDir: compressState.saveDir
+            });
+            if (savedList && savedList.length) {
+              doneItems.forEach((item, idx) => {
+                if (savedList[idx]) item.savedPath = savedList[idx];
+              });
+              renderCompressUI();
+              setCmpStatus(t('cmpSavedAllToDir')(savedList.length, compressState.saveDir), 'success');
+            }
+          } else {
+            const count = await invoke('save_files_to_folder', { paths });
+            if (count > 0) setCmpStatus(t('cmpSavedAll')(count), 'success');
+          }
         } catch (err) {
           setCmpStatus(String(err), 'error');
         }
@@ -4549,6 +4723,7 @@
       /* Initial setup */
       syncControlsFromState();
       applyLanguage(state.lang);
+      initDefaultSaveDir();
 
       /* Tauri desktop bridge: open a PDF/image passed via CLI or "Open with" */
       if (window.__TAURI__ && window.__TAURI__.core && typeof window.__TAURI__.core.invoke === 'function') {

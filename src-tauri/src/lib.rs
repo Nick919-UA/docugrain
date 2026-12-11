@@ -55,11 +55,16 @@ fn sanitize_filename(name: &str) -> String {
 
 fn build_compressed_name(original_name: &str) -> String {
     let safe = sanitize_filename(original_name);
-    let stem = safe
-        .strip_suffix(".pdf")
-        .or_else(|| safe.strip_suffix(".PDF"))
-        .unwrap_or(&safe);
-    format!("{stem}_compressed.pdf")
+    let base = if safe.to_ascii_lowercase().ends_with(".pdf") {
+        safe
+    } else {
+        format!("{safe}.pdf")
+    };
+    if base.starts_with("Opt-") {
+        base
+    } else {
+        format!("Opt-{base}")
+    }
 }
 
 fn ensure_ghostscript(app: &tauri::AppHandle) -> Result<PathBuf, String> {
@@ -343,6 +348,78 @@ async fn save_existing_file(
     Ok(true)
 }
 
+fn copy_unique_to_dir(src: &Path, dest_dir: &Path) -> Result<PathBuf, String> {
+    if !src.is_file() {
+        return Err("Compressed file no longer exists".into());
+    }
+    std::fs::create_dir_all(dest_dir)
+        .map_err(|e| format!("Failed to access target folder: {e}"))?;
+
+    let fname = src
+        .file_name()
+        .ok_or_else(|| "Invalid source filename".to_string())?;
+    let mut target = dest_dir.join(fname);
+    if target.exists() {
+        let stem = src
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or("Opt-document");
+        let ext = src.extension().and_then(|s| s.to_str()).unwrap_or("pdf");
+        for n in 2..=999 {
+            let candidate = dest_dir.join(format!("{stem} ({n}).{ext}"));
+            if !candidate.exists() {
+                target = candidate;
+                break;
+            }
+        }
+    }
+    std::fs::copy(src, &target)
+        .map_err(|e| format!("Failed to save {}: {e}", target.display()))?;
+    Ok(target)
+}
+
+#[tauri::command]
+fn get_default_downloads_dir(app: tauri::AppHandle) -> Option<String> {
+    app.path()
+        .download_dir()
+        .ok()
+        .map(|p| p.to_string_lossy().to_string())
+}
+
+#[tauri::command]
+async fn pick_folder_dialog(app: tauri::AppHandle) -> Result<Option<String>, String> {
+    let chosen = app.dialog().file().blocking_pick_folder();
+    let Some(folder) = chosen else {
+        return Ok(None);
+    };
+    let path = folder
+        .into_path()
+        .map_err(|e| format!("Invalid folder path: {e}"))?;
+    Ok(Some(path.to_string_lossy().to_string()))
+}
+
+#[tauri::command]
+async fn copy_files_to_dir(
+    paths: Vec<String>,
+    dest_dir: String,
+) -> Result<Vec<String>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let target_dir = PathBuf::from(&dest_dir);
+        let mut saved_paths = Vec::new();
+        for raw in paths {
+            let src = PathBuf::from(&raw);
+            if !src.is_file() {
+                continue;
+            }
+            let saved = copy_unique_to_dir(&src, &target_dir)?;
+            saved_paths.push(saved.to_string_lossy().to_string());
+        }
+        Ok(saved_paths)
+    })
+    .await
+    .map_err(|e| format!("Save worker failed: {e}"))?
+}
+
 #[tauri::command]
 async fn save_files_to_folder(
     app: tauri::AppHandle,
@@ -362,26 +439,7 @@ async fn save_files_to_folder(
         if !src.is_file() {
             continue;
         }
-        let Some(fname) = src.file_name() else {
-            continue;
-        };
-        let mut target = dest_dir.join(fname);
-        if target.exists() {
-            let stem = src
-                .file_stem()
-                .and_then(|s| s.to_str())
-                .unwrap_or("document");
-            let ext = src.extension().and_then(|s| s.to_str()).unwrap_or("pdf");
-            for n in 2..=999 {
-                let candidate = dest_dir.join(format!("{stem}_{n}.{ext}"));
-                if !candidate.exists() {
-                    target = candidate;
-                    break;
-                }
-            }
-        }
-        std::fs::copy(&src, &target)
-            .map_err(|e| format!("Failed to copy {}: {e}", target.display()))?;
+        copy_unique_to_dir(&src, &dest_dir)?;
         count += 1;
     }
     Ok(count)
@@ -526,6 +584,9 @@ pub fn run() {
             drag_files_out,
             save_existing_file,
             save_files_to_folder,
+            get_default_downloads_dir,
+            pick_folder_dialog,
+            copy_files_to_dir,
             reveal_in_explorer,
             cleanup_temp_files,
             cleanup_all_temp
