@@ -36,23 +36,25 @@ jobs:
       - name: Install Node dependencies
         run: npm ci
 
-      - name: Install, verify & bundle Ghostscript (Windows x64)
+      - name: Download, verify & bundle Ghostscript 10.08.1 (Windows x64)
         timeout-minutes: 5
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          choco install ghostscript -y --no-progress
-
-          $gsRoot = "C:\Program Files\gs"
-          $binExe = Get-ChildItem -Path $gsRoot -Recurse -Filter "gswin64c.exe" | Select-Object -First 1
-          $binDll = Get-ChildItem -Path $gsRoot -Recurse -Filter "gsdll64.dll" | Select-Object -First 1
-          if (-not $binExe -or -not $binDll) {
-            throw "Could not find gswin64c.exe or gsdll64.dll under $gsRoot!"
-          }
-          Write-Host "Found Ghostscript: $($binExe.FullName)"
-
+          $gsUrl = "https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs10081/gs10081w64.exe"
+          $gsExe = Join-Path $env:RUNNER_TEMP "gs10081w64.exe"
+          $extractDir = Join-Path $env:RUNNER_TEMP "gs-extract"
           $stageDir = Join-Path $env:RUNNER_TEMP "gs-stage"
+
+          curl.exe -fsSL -o $gsExe $gsUrl
+          7z x $gsExe "-o$extractDir" -y | Out-Null
+
           New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
+          $binExe = Get-ChildItem -Path $extractDir -Recurse -Filter "gswin64c.exe" | Select-Object -First 1
+          $binDll = Get-ChildItem -Path $extractDir -Recurse -Filter "gsdll64.dll" | Select-Object -First 1
+          if (-not $binExe -or -not $binDll) {
+            throw "Could not find gswin64c.exe or gsdll64.dll in extracted Ghostscript archive!"
+          }
           Copy-Item $binExe.FullName (Join-Path $stageDir "gswin64c.exe")
           Copy-Item $binDll.FullName (Join-Path $stageDir "gsdll64.dll")
 
@@ -60,14 +62,22 @@ jobs:
           $smokeIn = Join-Path $env:RUNNER_TEMP "smoke-in.pdf"
           $smokeOut = Join-Path $env:RUNNER_TEMP "smoke-out.pdf"
           node -e "const fs=require('fs'), {PDFDocument}=require('pdf-lib'); (async()=>{ const d=await PDFDocument.create(); d.addPage([400,400]); fs.writeFileSync(process.argv[1], await d.save()); })()" $smokeIn
-          if (-not (Test-Path $smokeIn)) { throw "Failed to create smoke-in.pdf" }
 
-          # Smoke-test standalone 2-file Ghostscript PDF compression
-          $gsOut = & (Join-Path $stageDir "gswin64c.exe") -sDEVICE=pdfwrite -dCompatibilityLevel=1.5 -dPDFSETTINGS=/ebook -dNOPAUSE -dBATCH -dSAFER "-sOutputFile=$smokeOut" $smokeIn 2>&1
-          Write-Host "GS exit code: $LASTEXITCODE"
-          if ($gsOut) { Write-Host ($gsOut | Out-String) }
+          # Smoke-test standalone 2-file Ghostscript PDF compression (all flags quoted for pwsh!)
+          $gsArgs = @(
+            "-sDEVICE=pdfwrite",
+            "-dCompatibilityLevel=1.5",
+            "-dPDFSETTINGS=/ebook",
+            "-dNOPAUSE",
+            "-dQUIET",
+            "-dBATCH",
+            "-dSAFER",
+            "-sOutputFile=$smokeOut",
+            $smokeIn
+          )
+          & (Join-Path $stageDir "gswin64c.exe") @gsArgs
           if ($LASTEXITCODE -ne 0 -or -not (Test-Path $smokeOut) -or (Get-Item $smokeOut).Length -eq 0) {
-            throw "Ghostscript standalone smoke test failed!"
+            throw "Ghostscript standalone smoke test failed (exit $LASTEXITCODE)!"
           }
           Write-Host "Ghostscript standalone smoke test PASSED ($((Get-Item $smokeOut).Length) bytes)."
 
